@@ -19,6 +19,11 @@
       "file": "03-agile.md",
       "slug": "03-agile",
       "title": "Lesson 3: Agile Processes (Chapter 4)"
+    },
+    {
+      "file": "04-software-quality.md",
+      "slug": "04-software-quality",
+      "title": "Lesson 4: Software Quality (Chapter 2)"
     }
   ]
 }

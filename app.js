@@ -1026,6 +1026,19 @@
         pieSectionTextColor: "#ffffff",
         pieLegendTextColor: "#27272a",
         pieOuterStrokeColor: "#e4e4e7",
+        xyChart: {
+          backgroundColor: "#ffffff",
+          titleColor: "#27272a",
+          xAxisLabelColor: "#27272a",
+          xAxisTitleColor: "#27272a",
+          xAxisTickColor: "#71717a",
+          xAxisLineColor: "#71717a",
+          yAxisLabelColor: "#27272a",
+          yAxisTitleColor: "#27272a",
+          yAxisTickColor: "#71717a",
+          yAxisLineColor: "#71717a",
+          plotColorPalette: "#0b6fde",
+        },
       };
     }
     return {
@@ -1059,6 +1072,19 @@
       pieSectionTextColor: "#121212",
       pieLegendTextColor: "#f5f5f5",
       pieOuterStrokeColor: "#262626",
+      xyChart: {
+        backgroundColor: "#262626",
+        titleColor: "#f5f5f5",
+        xAxisLabelColor: "#f5f5f5",
+        xAxisTitleColor: "#f5f5f5",
+        xAxisTickColor: "#8a8a8a",
+        xAxisLineColor: "#8a8a8a",
+        yAxisLabelColor: "#f5f5f5",
+        yAxisTitleColor: "#f5f5f5",
+        yAxisTickColor: "#8a8a8a",
+        yAxisLineColor: "#8a8a8a",
+        plotColorPalette: "#1084fe",
+      },
     };
   }
 
