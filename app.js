@@ -5,7 +5,35 @@
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
   };
-  const ACCENTS = ["#1084fe", "#ff6700", "#9159fe", "#00c972"];
+  const ACCENTS = ["var(--chart-blue)", "var(--chart-orange)", "var(--chart-purple)", "var(--chart-green)"];
+  const THEME_KEY = "comp2663:theme";
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  // Lucide-style icon paths (24x24, stroke based).
+  const ICONS = {
+    plan: ["M8 2v4", "M16 2v4", "M3 10h18", "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "m9 16 2 2 4-4"],
+    intro: ["M12 7v14", "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"],
+    process: ["M6 3v12", "M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M18 9a9 9 0 0 1-9 9"],
+    agile: ["M21 12a9 9 0 1 1-3-6.7L21 8", "M21 3v5h-5", "m9 12 2 2 4-4"],
+    requirements: ["M9 11l3 3L22 4", "M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"],
+    design: ["M3 3h7v7H3z", "M14 3h7v7h-7z", "M14 14h7v7h-7z", "M3 14h7v7H3z"],
+    testing: ["M10 2v7.31", "M14 9.3V2", "M8.5 2h7", "M14 9.3a6.5 6.5 0 1 1-4 0", "M5.52 16h12.96"],
+    quality: ["M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z", "m9 12 2 2 4-4"],
+    code: ["m16 18 6-6-6-6", "m8 6-6 6 6 6"],
+    note: ["M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z", "M14 2v4a2 2 0 0 0 2 2h4", "M10 9H8", "M16 13H8", "M16 17H8"],
+  };
+
+  const ICON_RULES = [
+    [/study plan|exam|schedule/i, "plan"],
+    [/introduction|overview|basics/i, "intro"],
+    [/agile|scrum|sprint|kanban/i, "agile"],
+    [/process|lifecycle|waterfall|sdlc/i, "process"],
+    [/requirement|use case|user stor/i, "requirements"],
+    [/uml|design|architecture|pattern/i, "design"],
+    [/test|verification|validation/i, "testing"],
+    [/quality|metric|review/i, "quality"],
+    [/api|code|implement|refactor/i, "code"],
+  ];
 
   const homeEl = document.getElementById("home");
   const homeLead = document.getElementById("home-lead");
@@ -28,6 +56,8 @@
   const editBtn = document.getElementById("edit-btn");
   const searchInput = document.getElementById("search");
   const searchResults = document.getElementById("search-results");
+  const statsEl = document.getElementById("stats");
+  const themeToggle = document.getElementById("theme-toggle");
 
   const originals = new Map();
   const indexedIds = new Map();
@@ -287,31 +317,104 @@
     return markdown;
   }
 
-  function noteIcon() {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("width", "18");
-    svg.setAttribute("height", "18");
-    svg.setAttribute("viewBox", "0 0 18 18");
+  function svgIcon(paths, size) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("width", String(size));
+    svg.setAttribute("height", String(size));
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.8");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
     svg.setAttribute("aria-hidden", "true");
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", "M4 2.5h7.2L14.5 5.8V15.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z");
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "currentColor");
-    path.setAttribute("stroke-width", "1.4");
-    const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    line.setAttribute("d", "M6.2 8.2h5.6M6.2 11h5.6M6.2 13.6h3.4");
-    line.setAttribute("fill", "none");
-    line.setAttribute("stroke", "currentColor");
-    line.setAttribute("stroke-width", "1.4");
-    line.setAttribute("stroke-linecap", "round");
-    svg.append(path, line);
+    for (const d of paths) {
+      const path = document.createElementNS(SVG_NS, "path");
+      path.setAttribute("d", d);
+      svg.append(path);
+    }
     return svg;
+  }
+
+  function iconFor(title) {
+    for (const [pattern, key] of ICON_RULES) {
+      if (pattern.test(title)) return ICONS[key];
+    }
+    return ICONS.note;
+  }
+
+  const META_ICONS = {
+    clock: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 6v6l4 2"],
+    list: ["M8 6h13", "M8 12h13", "M8 18h13", "M3 6h.01", "M3 12h.01", "M3 18h.01"],
+    arrow: ["M5 12h14", "m12 5 7 7-7 7"],
+    files: ["M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z", "M14 2v4a2 2 0 0 0 2 2h4"],
+  };
+
+  function noteStats(markdown) {
+    const words = plainText(markdown.replace(/```[\s\S]*?```/g, " ")).split(/\s+/).filter(Boolean).length;
+    let sections = 0;
+    let fence = false;
+    for (const line of markdown.split(/\r?\n/)) {
+      if (/^ {0,3}```/.test(line)) fence = !fence;
+      else if (!fence && /^##\s+/.test(line)) sections += 1;
+    }
+    return { minutes: Math.max(1, Math.round(words / 200)), sections };
+  }
+
+  function excerpt(markdown) {
+    let fence = false;
+    for (const raw of markdown.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (/^```/.test(line)) {
+        fence = !fence;
+        continue;
+      }
+      if (fence || !line || /^(#|\||>|<|---)/.test(line)) continue;
+      const text = plainText(line.replace(/^([-*+]|\d+\.)\s+/, ""));
+      if (text.length > 24) return text;
+    }
+    return "";
+  }
+
+  function metaItem(icon, text) {
+    const item = document.createElement("span");
+    item.className = "card-meta";
+    item.append(svgIcon(icon, 13), document.createTextNode(text));
+    return item;
+  }
+
+  function renderStats() {
+    statsEl.replaceChildren();
+    if (!chapters.length) return;
+    let minutes = 0;
+    let sections = 0;
+    for (const chapter of chapters) {
+      const original = originals.get(chapter.slug);
+      if (original == null) continue;
+      const info = noteStats(effectiveMarkdown(chapter.slug, original));
+      minutes += info.minutes;
+      sections += info.sections;
+    }
+    const items = [
+      [META_ICONS.files, String(chapters.length), chapters.length === 1 ? "note" : "notes"],
+      [META_ICONS.list, String(sections), "sections"],
+      [META_ICONS.clock, `~${minutes}`, "min read"],
+    ];
+    for (const [icon, value, label] of items) {
+      const stat = document.createElement("span");
+      stat.className = "stat";
+      const strong = document.createElement("strong");
+      strong.textContent = value;
+      stat.append(svgIcon(icon, 14), strong, document.createTextNode(label));
+      statsEl.append(stat);
+    }
   }
 
   function renderGrid() {
     gridEl.replaceChildren();
     if (!chapters.length) {
       homeLead.textContent = "No notes yet. Drop a Markdown file into notes/ and refresh.";
+      statsEl.replaceChildren();
       return;
     }
     const editedCount = chapters.filter((chapter) => {
@@ -319,38 +422,72 @@
       return original != null && isEdited(chapter.slug, original);
     }).length;
     homeLead.textContent = editedCount
-      ? `${chapters.length} notes · ${editedCount} edited on this device`
-      : `${chapters.length} notes`;
+      ? `${editedCount} edited on this device`
+      : "Ordered by lecture";
+    renderStats();
 
     chapters.forEach((chapter, index) => {
-      const parts = cardParts(displayTitle(chapter), index);
+      const title = displayTitle(chapter);
+      const parts = cardParts(title, index);
+      const original = originals.get(chapter.slug);
+      const markdown = original == null ? "" : effectiveMarkdown(chapter.slug, original);
+
       const card = document.createElement("a");
       card.className = "card";
       card.href = `#/${chapter.slug}`;
       card.style.setProperty("--card", ACCENTS[index % ACCENTS.length]);
+      card.style.setProperty("--i", String(index));
       card.dataset.slug = chapter.slug;
 
+      const top = document.createElement("div");
+      top.className = "card-top";
       const icon = document.createElement("span");
       icon.className = "card-icon";
-      icon.append(noteIcon());
+      icon.append(svgIcon(iconFor(`${title} ${parts.name}`), 19));
+      top.append(icon);
+      if (original != null && isEdited(chapter.slug, original)) {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = "Edited";
+        top.append(badge);
+      } else {
+        const num = document.createElement("span");
+        num.className = "card-num";
+        num.textContent = String(index).padStart(2, "0");
+        top.append(num);
+      }
 
       const kicker = document.createElement("span");
       kicker.className = "card-kicker";
       kicker.textContent = parts.kicker;
 
-      const name = document.createElement("span");
+      const name = document.createElement("h3");
       name.className = "card-title";
       name.textContent = parts.name;
 
-      card.append(icon, kicker, name);
+      card.append(top, kicker, name);
 
-      const original = originals.get(chapter.slug);
-      if (original != null && isEdited(chapter.slug, original)) {
-        const badge = document.createElement("span");
-        badge.className = "badge card-badge";
-        badge.textContent = "Edited";
-        card.append(badge);
+      const summary = markdown ? excerpt(markdown) : "";
+      if (summary) {
+        const desc = document.createElement("p");
+        desc.className = "card-desc";
+        desc.textContent = summary;
+        card.append(desc);
       }
+
+      const foot = document.createElement("div");
+      foot.className = "card-foot";
+      if (markdown) {
+        const info = noteStats(markdown);
+        foot.append(metaItem(META_ICONS.clock, `${info.minutes} min`));
+        if (info.sections) foot.append(metaItem(META_ICONS.list, `${info.sections} sections`));
+      }
+      const arrow = document.createElement("span");
+      arrow.className = "card-arrow";
+      arrow.append(svgIcon(META_ICONS.arrow, 14));
+      foot.append(arrow);
+      card.append(foot);
+
       gridEl.append(card);
     });
   }
@@ -429,6 +566,7 @@
       const block = blocks[index];
       const host = block.parentElement;
       const source = block.textContent || "";
+      host.dataset.source = source;
       const id = `mmd-${activeSlug}-${index}-${Math.random().toString(36).slice(2, 8)}`;
       try {
         const rendered = await mermaid.render(id, source);
@@ -522,6 +660,7 @@
   }
 
   function showHome() {
+    const fromNote = !noteEl.hidden;
     setEditing(false);
     activeSlug = "";
     article.dataset.slug = "";
@@ -533,6 +672,7 @@
     noteActions.hidden = true;
     document.title = "COMP 2663 · Notes";
     renderGrid();
+    if (fromNote) window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   async function showNote(chapter, headingId) {
@@ -848,55 +988,90 @@
     });
   }
 
-  function librariesReady() {
-    return window.marked && window.MiniSearch && window.hljs && window.mermaid;
+  function currentTheme() {
+    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
   }
 
-  async function boot() {
-    if (!librariesReady()) {
-      homeLead.textContent = "Couldn’t load marked, Mermaid, highlight.js, or MiniSearch. Check the network and refresh.";
-      return;
+  function mermaidVariables(theme) {
+    const font = "Inter, -apple-system, Segoe UI, sans-serif";
+    if (theme === "light") {
+      return {
+        darkMode: false,
+        background: "#ffffff",
+        fontFamily: font,
+        primaryColor: "#fafafa",
+        primaryTextColor: "#09090b",
+        primaryBorderColor: "#d4d4d8",
+        lineColor: "#71717a",
+        secondaryColor: "#f4f4f5",
+        secondaryTextColor: "#09090b",
+        secondaryBorderColor: "#d4d4d8",
+        tertiaryColor: "#f4f4f5",
+        tertiaryTextColor: "#09090b",
+        tertiaryBorderColor: "#d4d4d8",
+        textColor: "#09090b",
+        nodeTextColor: "#09090b",
+        mainBkg: "#fafafa",
+        nodeBorder: "#d4d4d8",
+        clusterBkg: "#f4f4f5",
+        clusterBorder: "#d4d4d8",
+        titleColor: "#0b6fde",
+        edgeLabelBackground: "#ffffff",
+        pie1: "#0b6fde",
+        pie2: "#e35d00",
+        pie3: "#7c3aed",
+        pie4: "#059669",
+        pieStrokeColor: "#ffffff",
+        pieTitleTextColor: "#09090b",
+        pieSectionTextColor: "#ffffff",
+        pieLegendTextColor: "#27272a",
+        pieOuterStrokeColor: "#e4e4e7",
+      };
     }
+    return {
+      darkMode: true,
+      background: "#262626",
+      fontFamily: font,
+      primaryColor: "#121212",
+      primaryTextColor: "#f5f5f5",
+      primaryBorderColor: "#414141",
+      lineColor: "#8a8a8a",
+      secondaryColor: "#121212",
+      secondaryTextColor: "#f5f5f5",
+      secondaryBorderColor: "#414141",
+      tertiaryColor: "#121212",
+      tertiaryTextColor: "#f5f5f5",
+      tertiaryBorderColor: "#414141",
+      textColor: "#f5f5f5",
+      nodeTextColor: "#f5f5f5",
+      mainBkg: "#121212",
+      nodeBorder: "#414141",
+      clusterBkg: "#262626",
+      clusterBorder: "#414141",
+      titleColor: "#78bce7",
+      edgeLabelBackground: "#262626",
+      pie1: "#1084fe",
+      pie2: "#ff6700",
+      pie3: "#9159fe",
+      pie4: "#00c972",
+      pieStrokeColor: "#1f1f1f",
+      pieTitleTextColor: "#ffffff",
+      pieSectionTextColor: "#121212",
+      pieLegendTextColor: "#f5f5f5",
+      pieOuterStrokeColor: "#262626",
+    };
+  }
 
-    const diagramFont = "-apple-system, Inter, Segoe UI, sans-serif";
+  function applyMermaidTheme() {
+    if (!window.mermaid) return;
+    const font = "Inter, -apple-system, Segoe UI, sans-serif";
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: "antiscript",
       suppressErrorRendering: true,
       theme: "base",
-      fontFamily: diagramFont,
-      themeVariables: {
-        darkMode: true,
-        background: "#262626",
-        fontFamily: diagramFont,
-        primaryColor: "#121212",
-        primaryTextColor: "#f5f5f5",
-        primaryBorderColor: "#414141",
-        lineColor: "#8a8a8a",
-        secondaryColor: "#121212",
-        secondaryTextColor: "#f5f5f5",
-        secondaryBorderColor: "#414141",
-        tertiaryColor: "#121212",
-        tertiaryTextColor: "#f5f5f5",
-        tertiaryBorderColor: "#414141",
-        textColor: "#f5f5f5",
-        nodeTextColor: "#f5f5f5",
-        mainBkg: "#121212",
-        nodeBorder: "#414141",
-        clusterBkg: "#262626",
-        clusterBorder: "#414141",
-        titleColor: "#78bce7",
-        edgeLabelBackground: "#262626",
-        pie1: "#1084fe",
-        pie2: "#ff6700",
-        pie3: "#9159fe",
-        pie4: "#00c972",
-        pieStrokeColor: "#1f1f1f",
-        pieTitleTextColor: "#ffffff",
-        pieSectionTextColor: "#121212",
-        pieLegendTextColor: "#f5f5f5",
-        pieOuterStrokeColor: "#262626",
-      },
+      fontFamily: font,
+      themeVariables: mermaidVariables(currentTheme()),
       flowchart: {
         htmlLabels: true,
         curve: "linear",
@@ -906,6 +1081,102 @@
         useMaxWidth: true,
       },
     });
+  }
+
+  async function rethemeDiagrams() {
+    const hosts = [...article.querySelectorAll(".diagram[data-source]")];
+    if (!hosts.length) return;
+    for (const host of hosts) {
+      host.style.minHeight = `${host.offsetHeight}px`;
+      host.classList.remove("diagram-failed");
+      const pre = document.createElement("pre");
+      pre.className = "mermaid";
+      pre.textContent = host.dataset.source;
+      host.replaceChildren(pre);
+    }
+    await renderDiagrams(renderToken);
+    for (const host of hosts) host.style.minHeight = "";
+  }
+
+  function setTheme(theme, persist) {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    const light = theme === "light";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#fafafa" : "#121212");
+    const darkSheet = document.getElementById("hljs-dark");
+    const lightSheet = document.getElementById("hljs-light");
+    if (darkSheet) darkSheet.disabled = light;
+    if (lightSheet) lightSheet.disabled = !light;
+    themeToggle.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, theme);
+      } catch {
+        /* private mode */
+      }
+    }
+    applyMermaidTheme();
+    rethemeDiagrams().catch((error) => console.warn(error));
+  }
+
+  function toggleTheme(event) {
+    const next = currentTheme() === "light" ? "dark" : "light";
+    if (!document.startViewTransition || prefersReducedMotion()) {
+      setTheme(next, true);
+      return;
+    }
+    const rect = themeToggle.getBoundingClientRect();
+    const x = event?.clientX || rect.left + rect.width / 2;
+    const y = event?.clientY || rect.top + rect.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const transition = document.startViewTransition(() => setTheme(next, true));
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 520, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }
+        );
+      })
+      .catch(() => {});
+  }
+
+  function bindTheme() {
+    themeToggle.setAttribute("aria-label", currentTheme() === "light" ? "Switch to dark mode" : "Switch to light mode");
+    themeToggle.addEventListener("click", toggleTheme);
+    const system = window.matchMedia("(prefers-color-scheme: light)");
+    system.addEventListener("change", (event) => {
+      let saved = null;
+      try {
+        saved = localStorage.getItem(THEME_KEY);
+      } catch {
+        /* private mode */
+      }
+      if (!saved) setTheme(event.matches ? "light" : "dark", false);
+    });
+  }
+
+  function bindCardGlow() {
+    gridEl.addEventListener("pointermove", (event) => {
+      const card = event.target.closest(".card");
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+    });
+  }
+
+  function librariesReady() {
+    return window.marked && window.MiniSearch && window.hljs && window.mermaid;
+  }
+
+  async function boot() {
+    bindTheme();
+    if (!librariesReady()) {
+      homeLead.textContent = "Couldn’t load marked, Mermaid, highlight.js, or MiniSearch. Check the network and refresh.";
+      return;
+    }
+
+    applyMermaidTheme();
 
     miniSearch = new MiniSearch({
       fields: ["title", "text", "chapter"],
@@ -918,6 +1189,7 @@
 
     configureMarked();
     bind();
+    bindCardGlow();
     chapters = await loadManifest();
     chapters.sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }));
     if (!chapters.length) {
