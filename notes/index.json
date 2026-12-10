@@ -24,6 +24,21 @@
       "file": "04-software-quality.md",
       "slug": "04-software-quality",
       "title": "Lesson 4: Software Quality (Chapter 2)"
+    },
+    {
+      "file": "05-midterm-lessons.md",
+      "slug": "05-midterm-lessons",
+      "title": "Midterm Lessons (from the real marked midterm)"
+    },
+    {
+      "file": "06-requirements-principles.md",
+      "slug": "06-requirements-principles",
+      "title": "Lesson 5: Principles of Requirements Analysis (Chapter 10)"
+    },
+    {
+      "file": "07-high-level-and-detailed-requirements.md",
+      "slug": "07-high-level-and-detailed-requirements",
+      "title": "Lesson 6: High-Level and Detailed Requirements (Chapters 11 & 12)"
     }
   ]
 }
