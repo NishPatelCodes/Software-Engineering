@@ -32,7 +32,7 @@
     })();
   </script>
   <!-- Bump ?v= on styles.css and app.js whenever they change, so browsers skip their cached copy. -->
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <a class="skip" href="#article">Skip to notes</a>
@@ -95,8 +95,9 @@
       <p class="hero-sub">Every lecture condensed into one place. Search anything with <kbd class="search-kbd-inline">/</kbd>, jump between sections, and edit notes right in the browser.</p>
       <div class="stats" id="stats" aria-live="polite"></div>
     </header>
+    <div class="note-groups" id="note-groups">
     <div class="section-head">
-      <h2 class="section-title">All notes</h2>
+      <h2 class="section-title">Chapters</h2>
       <p class="home-lead" id="home-lead">Loading notes…</p>
     </div>
     <div class="grid" id="grid">
@@ -104,6 +105,7 @@
       <div class="card-skeleton" aria-hidden="true"></div>
       <div class="card-skeleton" aria-hidden="true"></div>
       <div class="card-skeleton" aria-hidden="true"></div>
+    </div>
     </div>
   </main>
 
@@ -127,6 +129,6 @@
   <script src="https://cdn.jsdelivr.net/npm/minisearch@7.2.0/dist/umd/index.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.12.0/build/highlight.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

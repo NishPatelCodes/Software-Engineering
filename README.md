@@ -11,6 +11,10 @@ Published URL, once Pages is enabled: <https://nishpatelcodes.github.io/Software
 3. The **Update notes manifest** workflow (`.github/workflows/notes-manifest.yml`) regenerates `notes/index.json` and commits it when the chapter list changes. It uses the workflow `GITHUB_TOKEN` with `contents: write`. A commit that only touches `notes/index.json` does not start the workflow again, and pushes made with `GITHUB_TOKEN` do not trigger a new run, so it cannot loop.
 4. Until that commit is deployed, the site still checks the public GitHub contents API (`GET /repos/NishPatelCodes/Software-Engineering/contents/notes`) for any `.md` file the manifest does not list. A deep link to a chapter that is missing from the manifest is loaded the same way.
 
+## Separate non-chapter files (Exam Prep)
+
+Files that aren't lecture chapters, such as the study plan and the sample midterm, go in a subfolder of `notes/`, for example `notes/exam-prep/`. The home screen shows **Chapters** first (files directly in `notes/`, numbered Chapter 1, Chapter 2, ... in filename order), then one section per subfolder, named after the folder (`exam-prep` becomes **Exam Prep**). Subfolder notes open at `#/<folder>/<file-stem>`, for example `#/exam-prep/05-midterm-lessons`. Old links like `#/05-midterm-lessons` redirect to the new route. The manifest generator records each note's `group`, `file` (path relative to `notes/`) and `slug` (route path).
+
 Mermaid diagrams go in ` ```mermaid ` fences. Tables are GitHub-flavored Markdown. Both render in the page.
 
 ## Preview locally

@@ -37,7 +37,7 @@
 
   const homeEl = document.getElementById("home");
   const homeLead = document.getElementById("home-lead");
-  const gridEl = document.getElementById("grid");
+  const groupsEl = document.getElementById("note-groups");
   const noteEl = document.getElementById("note");
   const noteLayout = document.getElementById("note-layout");
   const noteStage = document.getElementById("note-stage");
@@ -144,12 +144,108 @@
     return draft == null ? original : draft;
   }
 
+  const CHAPTER_GROUP = "Chapters";
+
+  function folderOf(file) {
+    const slash = String(file).lastIndexOf("/");
+    return slash === -1 ? "" : file.slice(0, slash);
+  }
+
+  function stemOf(file) {
+    const base = String(file).slice(String(file).lastIndexOf("/") + 1);
+    return base.replace(/\.md$/i, "");
+  }
+
+  function prettifyFolder(folder) {
+    const words = folder.split(/[-_\s]+/).filter(Boolean);
+    return words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ") || folder;
+  }
+
+  function groupFor(file, explicit) {
+    if (typeof explicit === "string" && explicit.trim()) return explicit.trim();
+    const folder = folderOf(file);
+    return folder ? prettifyFolder(folder) : CHAPTER_GROUP;
+  }
+
+  function isChapter(chapter) {
+    return (chapter.group || CHAPTER_GROUP) === CHAPTER_GROUP;
+  }
+
+  function notesUrl(file) {
+    return "notes/" + String(file).split("/").map(encodeURIComponent).join("/");
+  }
+
+  // Chapters first, then each subfolder group in the order it first appears.
+  function groupedNotes() {
+    const groups = new Map();
+    for (const chapter of chapters) {
+      const name = chapter.group || CHAPTER_GROUP;
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push(chapter);
+    }
+    const names = [...groups.keys()].sort((a, b) => {
+      if (a === CHAPTER_GROUP) return -1;
+      if (b === CHAPTER_GROUP) return 1;
+      return 0;
+    });
+    return names.map((name) => ({ name, items: groups.get(name) }));
+  }
+
+  function sortNotes() {
+    const rank = (chapter) => (isChapter(chapter) ? 0 : 1);
+    chapters.sort((a, b) => {
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
+      const fa = folderOf(a.file);
+      const fb = folderOf(b.file);
+      if (fa !== fb) return fa.localeCompare(fb);
+      return a.file.localeCompare(b.file, undefined, { numeric: true });
+    });
+  }
+
+  function migrateDraft(chapter) {
+    const folder = folderOf(chapter.file);
+    if (!folder) return;
+    const oldSlug = stemOf(chapter.file);
+    if (oldSlug === chapter.slug) return;
+    try {
+      const oldValue = localStorage.getItem(draftKey(oldSlug));
+      if (oldValue != null && localStorage.getItem(draftKey(chapter.slug)) == null) {
+        localStorage.setItem(draftKey(chapter.slug), oldValue);
+      }
+    } catch {
+      /* private mode */
+    }
+  }
+
   function parseHash() {
-    const raw = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
-    if (!raw) return { slug: "", headingId: "" };
+    let raw = location.hash.replace(/^#\/?/, "");
+    try {
+      raw = decodeURIComponent(raw);
+    } catch {
+      /* keep raw */
+    }
+    return raw.replace(/\/+$/, "");
+  }
+
+  // Splits "#/<note slug>/<heading>" where the note slug may contain a folder,
+  // e.g. "exam-prep/05-midterm-lessons". Prefers the longest known note slug.
+  function resolvePath(raw) {
+    if (!raw) return { chapter: null, headingId: "", redirect: false };
+    const known = chapters
+      .filter((item) => raw === item.slug || raw.startsWith(`${item.slug}/`))
+      .sort((a, b) => b.slug.length - a.slug.length);
+    if (known.length) {
+      const chapter = known[0];
+      const headingId = raw === chapter.slug ? "" : raw.slice(chapter.slug.length + 1);
+      return { chapter, headingId, redirect: false };
+    }
+    // Old flat links to notes that now live in a subfolder: #/05-midterm-lessons
     const slash = raw.indexOf("/");
-    if (slash === -1) return { slug: raw, headingId: "" };
-    return { slug: raw.slice(0, slash), headingId: raw.slice(slash + 1) };
+    const first = slash === -1 ? raw : raw.slice(0, slash);
+    const rest = slash === -1 ? "" : raw.slice(slash + 1);
+    const moved = chapters.find((item) => folderOf(item.file) && stemOf(item.file) === first);
+    if (moved) return { chapter: moved, headingId: rest, redirect: true };
+    return { chapter: null, headingId: "", redirect: false, missing: raw };
   }
 
   function hashFor(slug, headingId) {
@@ -183,14 +279,19 @@
     return chapter.title;
   }
 
-  function cardParts(title, index) {
-    if (/study plan/i.test(title)) {
-      return { kicker: "Study plan", name: "Final exam" };
+  // The label on a card / in the top bar. Chapters are numbered by their
+  // position among chapters only (Chapter 1, Chapter 2, ...). Notes in a
+  // subfolder (e.g. Exam Prep) show the folder's name instead of a number.
+  function cardParts(title, chapter) {
+    if (chapter && !isChapter(chapter)) {
+      let label = title.replace(/^COMP\s+\d+\s+/i, "").replace(/\s+/g, " ").trim();
+      return { kicker: chapter.group, name: label || title };
     }
-    const chapterMatch = title.match(/Chapter\s+(\d+)/i);
-    const kicker = chapterMatch ? `Chapter ${chapterMatch[1]}` : `Note ${index + 1}`;
+    const list = chapters.filter(isChapter);
+    const position = chapter ? list.indexOf(chapter) : -1;
+    const kicker = position >= 0 ? `Chapter ${position + 1}` : "Chapter";
     let name = title.replace(/^Lesson\s+\d+:\s*/i, "");
-    name = name.replace(/\s*\(Chapter\s+\d+\)\s*/gi, " ");
+    name = name.replace(/\s*\(Chapters?\s+[\d\s&,and]+\)\s*/gi, " ");
     name = name.replace(/^Chapter\s+\d+[:,]?\s*/i, "");
     name = name.replace(/\s+/g, " ").trim();
     return { kicker, name: name || title };
@@ -242,17 +343,33 @@
 
   function normalizeChapter(raw) {
     if (!raw || typeof raw.file !== "string" || !/\.md$/i.test(raw.file)) return null;
-    const slug = typeof raw.slug === "string" && raw.slug ? raw.slug : raw.file.replace(/\.md$/i, "");
-    const title = typeof raw.title === "string" && raw.title ? raw.title : slug;
-    return { file: raw.file, slug, title, titlePending: false };
+    const file = raw.file.replace(/^\/?notes\//, "");
+    const slug = file.replace(/\.md$/i, "");
+    const title = typeof raw.title === "string" && raw.title ? raw.title : stemOf(file);
+    return { file, slug, title, group: groupFor(file, raw.group), titlePending: false };
+  }
+
+  async function listRemoteDir(path) {
+    const url = `https://api.github.com/repos/${REPO}/contents/${path.split("/").map(encodeURIComponent).join("/")}`;
+    const response = await fetch(url, { headers: API_HEADERS });
+    if (!response.ok) return [];
+    const data = await response.json();
+    return Array.isArray(data) ? data : [];
   }
 
   async function listRemoteNotes() {
-    const response = await fetch(API, { headers: API_HEADERS });
-    if (!response.ok) return [];
-    const data = await response.json();
-    if (!Array.isArray(data)) return [];
-    return data.filter((entry) => entry && entry.type === "file" && /\.md$/i.test(entry.name));
+    const top = await listRemoteDir("notes");
+    const files = top
+      .filter((entry) => entry && entry.type === "file" && /\.md$/i.test(entry.name))
+      .map((entry) => entry.name);
+    for (const entry of top) {
+      if (!entry || entry.type !== "dir") continue;
+      const inner = await listRemoteDir(`notes/${entry.name}`);
+      for (const child of inner) {
+        if (child && child.type === "file" && /\.md$/i.test(child.name)) files.push(`${entry.name}/${child.name}`);
+      }
+    }
+    return files;
   }
 
   async function loadManifest() {
@@ -271,31 +388,32 @@
     const remote = await listRemoteNotes();
     const known = new Set(chapters.map((chapter) => chapter.file));
     let added = false;
-    for (const entry of remote) {
-      if (known.has(entry.name)) continue;
+    for (const file of remote) {
+      if (known.has(file)) continue;
       chapters.push({
-        file: entry.name,
-        slug: entry.name.replace(/\.md$/i, ""),
-        title: entry.name.replace(/\.md$/i, ""),
+        file,
+        slug: file.replace(/\.md$/i, ""),
+        title: stemOf(file),
+        group: groupFor(file),
         titlePending: true,
       });
-      known.add(entry.name);
+      known.add(file);
       added = true;
     }
     if (!added) return false;
-    chapters.sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }));
+    sortNotes();
     renderGrid();
     return true;
   }
 
   async function fetchMarkdown(file) {
     try {
-      const local = await fetch(`notes/${encodeURIComponent(file)}`);
+      const local = await fetch(notesUrl(file));
       if (local.ok) return await local.text();
     } catch {
       /* try GitHub */
     }
-    const response = await fetch(`${API}/${encodeURIComponent(file)}`, {
+    const response = await fetch(`${API}/${String(file).split("/").map(encodeURIComponent).join("/")}`, {
       headers: {
         Accept: "application/vnd.github.raw",
         "X-GitHub-Api-Version": "2022-11-28",
@@ -307,6 +425,7 @@
 
   async function ensureOriginal(chapter) {
     if (originals.has(chapter.slug)) return originals.get(chapter.slug);
+    migrateDraft(chapter);
     const markdown = await fetchMarkdown(chapter.file);
     originals.set(chapter.slug, markdown);
     const heading = firstH1(markdown);
@@ -396,7 +515,7 @@
       sections += info.sections;
     }
     const items = [
-      [META_ICONS.files, String(chapters.length), chapters.length === 1 ? "note" : "notes"],
+      [META_ICONS.files, String(chapters.filter(isChapter).length), chapters.filter(isChapter).length === 1 ? "chapter" : "chapters"],
       [META_ICONS.list, String(sections), "sections"],
       [META_ICONS.clock, `~${minutes}`, "min read"],
     ];
@@ -410,10 +529,92 @@
     }
   }
 
+  function buildCard(chapter, groupIndex, groupStart, isChapterGroup) {
+    const title = displayTitle(chapter);
+    const parts = cardParts(title, chapter);
+    const original = originals.get(chapter.slug);
+    const markdown = original == null ? "" : effectiveMarkdown(chapter.slug, original);
+
+    const card = document.createElement("a");
+    card.className = isChapterGroup ? "card" : "card card-grouped";
+    card.href = hashFor(chapter.slug);
+    card.style.setProperty("--card", ACCENTS[(groupStart + groupIndex) % ACCENTS.length]);
+    card.style.setProperty("--i", String(groupStart + groupIndex));
+    card.dataset.slug = chapter.slug;
+
+    const top = document.createElement("div");
+    top.className = "card-top";
+    const icon = document.createElement("span");
+    icon.className = "card-icon";
+    icon.append(svgIcon(iconFor(`${title} ${parts.name}`), 19));
+    top.append(icon);
+    if (original != null && isEdited(chapter.slug, original)) {
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = "Edited";
+      top.append(badge);
+    } else if (isChapterGroup) {
+      const num = document.createElement("span");
+      num.className = "card-num";
+      num.textContent = String(groupIndex + 1).padStart(2, "0");
+      top.append(num);
+    }
+
+    const kicker = document.createElement("span");
+    kicker.className = "card-kicker";
+    kicker.textContent = parts.kicker;
+
+    const name = document.createElement("h3");
+    name.className = "card-title";
+    name.textContent = parts.name;
+
+    card.append(top, kicker, name);
+
+    const summary = markdown ? excerpt(markdown) : "";
+    if (summary) {
+      const desc = document.createElement("p");
+      desc.className = "card-desc";
+      desc.textContent = summary;
+      card.append(desc);
+    }
+
+    const foot = document.createElement("div");
+    foot.className = "card-foot";
+    if (markdown) {
+      const info = noteStats(markdown);
+      foot.append(metaItem(META_ICONS.clock, `${info.minutes} min`));
+      if (info.sections) foot.append(metaItem(META_ICONS.list, `${info.sections} sections`));
+    }
+    const arrow = document.createElement("span");
+    arrow.className = "card-arrow";
+    arrow.append(svgIcon(META_ICONS.arrow, 14));
+    foot.append(arrow);
+    card.append(foot);
+    return card;
+  }
+
+  const GROUP_ICONS = {
+    folder: ["M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"],
+    book: ["M12 7v14", "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"],
+  };
+
+  function groupId(name) {
+    return `group-${slugify(name) || "notes"}`;
+  }
+
   function renderGrid() {
-    gridEl.replaceChildren();
+    // homeLead is reused across re-renders, so detach it before clearing.
+    if (homeLead.parentElement) homeLead.remove();
+    groupsEl.replaceChildren();
     if (!chapters.length) {
+      const head = document.createElement("div");
+      head.className = "section-head";
+      const title = document.createElement("h2");
+      title.className = "section-title";
+      title.textContent = "Chapters";
+      head.append(title, homeLead);
       homeLead.textContent = "No notes yet. Drop a Markdown file into notes/ and refresh.";
+      groupsEl.append(head);
       statsEl.replaceChildren();
       return;
     }
@@ -426,70 +627,47 @@
       : "Ordered by lecture";
     renderStats();
 
-    chapters.forEach((chapter, index) => {
-      const title = displayTitle(chapter);
-      const parts = cardParts(title, index);
-      const original = originals.get(chapter.slug);
-      const markdown = original == null ? "" : effectiveMarkdown(chapter.slug, original);
+    let offset = 0;
+    for (const group of groupedNotes()) {
+      const isChapterGroup = group.name === CHAPTER_GROUP;
+      const section = document.createElement("section");
+      section.className = isChapterGroup ? "note-group" : "note-group note-group-folder";
+      section.setAttribute("aria-labelledby", groupId(group.name));
 
-      const card = document.createElement("a");
-      card.className = "card";
-      card.href = `#/${chapter.slug}`;
-      card.style.setProperty("--card", ACCENTS[index % ACCENTS.length]);
-      card.style.setProperty("--i", String(index));
-      card.dataset.slug = chapter.slug;
-
-      const top = document.createElement("div");
-      top.className = "card-top";
+      const head = document.createElement("div");
+      head.className = "section-head";
+      const title = document.createElement("h2");
+      title.className = "section-title";
+      title.id = groupId(group.name);
       const icon = document.createElement("span");
-      icon.className = "card-icon";
-      icon.append(svgIcon(iconFor(`${title} ${parts.name}`), 19));
-      top.append(icon);
-      if (original != null && isEdited(chapter.slug, original)) {
-        const badge = document.createElement("span");
-        badge.className = "badge";
-        badge.textContent = "Edited";
-        top.append(badge);
-      } else {
-        const num = document.createElement("span");
-        num.className = "card-num";
-        num.textContent = String(index).padStart(2, "0");
-        top.append(num);
+      icon.className = "section-icon";
+      icon.append(svgIcon(isChapterGroup ? GROUP_ICONS.book : GROUP_ICONS.folder, 16));
+      const label = document.createElement("span");
+      label.textContent = group.name;
+      const count = document.createElement("span");
+      count.className = "section-count";
+      count.textContent = String(group.items.length);
+      title.append(icon, label, count);
+      head.append(title);
+      if (isChapterGroup) head.append(homeLead);
+      else {
+        const sub = document.createElement("p");
+        sub.className = "home-lead";
+        const folders = [...new Set(group.items.map((item) => folderOf(item.file)).filter(Boolean))];
+        sub.textContent = folders.length === 1 ? `notes/${folders[0]}/` : "";
+        head.append(sub);
       }
 
-      const kicker = document.createElement("span");
-      kicker.className = "card-kicker";
-      kicker.textContent = parts.kicker;
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      group.items.forEach((chapter, index) => {
+        grid.append(buildCard(chapter, index, offset, isChapterGroup));
+      });
+      offset += group.items.length;
 
-      const name = document.createElement("h3");
-      name.className = "card-title";
-      name.textContent = parts.name;
-
-      card.append(top, kicker, name);
-
-      const summary = markdown ? excerpt(markdown) : "";
-      if (summary) {
-        const desc = document.createElement("p");
-        desc.className = "card-desc";
-        desc.textContent = summary;
-        card.append(desc);
-      }
-
-      const foot = document.createElement("div");
-      foot.className = "card-foot";
-      if (markdown) {
-        const info = noteStats(markdown);
-        foot.append(metaItem(META_ICONS.clock, `${info.minutes} min`));
-        if (info.sections) foot.append(metaItem(META_ICONS.list, `${info.sections} sections`));
-      }
-      const arrow = document.createElement("span");
-      arrow.className = "card-arrow";
-      arrow.append(svgIcon(META_ICONS.arrow, 14));
-      foot.append(arrow);
-      card.append(foot);
-
-      gridEl.append(card);
-    });
+      section.append(head, grid);
+      groupsEl.append(section);
+    }
   }
 
   function renderToc() {
@@ -694,7 +872,7 @@
       return;
     }
 
-    const parts = cardParts(displayTitle(chapter), chapters.indexOf(chapter));
+    const parts = cardParts(displayTitle(chapter), chapter);
     noteKicker.textContent = parts.kicker;
     noteName.textContent = parts.name;
     document.title = `${parts.kicker} · ${parts.name}`;
@@ -849,7 +1027,7 @@
     writeDraft(chapter.slug, text, original);
     await ensureIndex();
     updateEditedChrome(chapter, original);
-    const parts = cardParts(displayTitle(chapter), chapters.indexOf(chapter));
+    const parts = cardParts(displayTitle(chapter), chapter);
     noteKicker.textContent = parts.kicker;
     noteName.textContent = parts.name;
     await paintArticle(text, "", false);
@@ -860,19 +1038,20 @@
   }
 
   async function tryLoadMissing(slug) {
-    if (!/^[A-Za-z0-9._-]+$/.test(slug)) return null;
+    if (!/^[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)?$/.test(slug)) return null;
     const file = `${slug}.md`;
     try {
       const markdown = await fetchMarkdown(file);
       const chapter = {
         file,
         slug,
-        title: firstH1(markdown) || slug,
+        title: firstH1(markdown) || stemOf(file),
+        group: groupFor(file),
         titlePending: false,
       };
       originals.set(slug, markdown);
       chapters.push(chapter);
-      chapters.sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }));
+      sortNotes();
       renderGrid();
       await ensureIndex();
       indexChapter(chapter, effectiveMarkdown(slug, markdown));
@@ -883,19 +1062,25 @@
   }
 
   async function route() {
-    const requested = parseHash();
-    if (!requested.slug) {
+    const raw = parseHash();
+    if (!raw) {
       showHome();
       return;
     }
-    let chapter = chapters.find((item) => item.slug === requested.slug);
-    if (!chapter) chapter = await tryLoadMissing(requested.slug);
+    let resolved = resolvePath(raw);
+    if (!resolved.chapter) {
+      resolved = { chapter: await tryLoadMissing(raw), headingId: "", redirect: false };
+    }
+    const chapter = resolved.chapter;
     if (!chapter) {
       showHome();
-      homeLead.textContent = `No note named “${requested.slug}”.`;
+      homeLead.textContent = `No note named “${raw}”.`;
       return;
     }
-    await showNote(chapter, requested.headingId);
+    if (resolved.redirect) {
+      history.replaceState(null, "", hashFor(chapter.slug, resolved.headingId));
+    }
+    await showNote(chapter, resolved.headingId);
   }
 
   function bind() {
@@ -933,7 +1118,7 @@
       clearDraft(chapter.slug);
       editor.value = original;
       updateEditedChrome(chapter, original);
-      const parts = cardParts(chapter.title, chapters.indexOf(chapter));
+      const parts = cardParts(chapter.title, chapter);
       noteKicker.textContent = parts.kicker;
       noteName.textContent = parts.name;
       await paintArticle(original, "", false);
@@ -1182,7 +1367,7 @@
   }
 
   function bindCardGlow() {
-    gridEl.addEventListener("pointermove", (event) => {
+    groupsEl.addEventListener("pointermove", (event) => {
       const card = event.target.closest(".card");
       if (!card) return;
       const rect = card.getBoundingClientRect();
@@ -1217,7 +1402,7 @@
     bind();
     bindCardGlow();
     chapters = await loadManifest();
-    chapters.sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }));
+    sortNotes();
     if (!chapters.length) {
       try {
         await mergeRemoteChapters();

@@ -1076,3 +1076,62 @@ code { font-family: var(--mono); }
   .note-stage,
   .prose { display: block; max-width: none; }
 }
+
+/* Grouped home sections: Chapters, then subfolders such as Exam Prep. */
+.note-group + .note-group {
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.section-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.note-group-folder .section-icon {
+  color: var(--chart-purple);
+  border-color: color-mix(in srgb, var(--chart-purple) 30%, var(--border));
+  background: color-mix(in srgb, var(--chart-purple) 10%, var(--surface));
+}
+
+.section-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--hover);
+  color: var(--text-dim);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.note-group .home-lead {
+  font-family: var(--mono);
+}
+
+.note-group:not(.note-group-folder) .home-lead {
+  font-family: inherit;
+}
+
+@media (max-width: 640px) {
+  .note-group + .note-group {
+    margin-top: 32px;
+    padding-top: 24px;
+  }
+}
