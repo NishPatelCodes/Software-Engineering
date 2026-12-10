@@ -1,0 +1,24 @@
+{
+  "chapters": [
+    {
+      "file": "00-study-plan.md",
+      "slug": "00-study-plan",
+      "title": "COMP 2663 Final Exam Study Plan"
+    },
+    {
+      "file": "01-chapter1-introduction.md",
+      "slug": "01-chapter1-introduction",
+      "title": "Lesson 1: Chapter 1, Introduction"
+    },
+    {
+      "file": "02-software-process.md",
+      "slug": "02-software-process",
+      "title": "Lesson 2: Software Process (Chapter 3)"
+    },
+    {
+      "file": "03-agile.md",
+      "slug": "03-agile",
+      "title": "Lesson 3: Agile Processes (Chapter 4)"
+    }
+  ]
+}

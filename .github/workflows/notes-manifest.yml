@@ -1,0 +1,47 @@
+# Regenerates notes/index.json when chapter files change.
+#
+# Loop guards:
+# - notes/index.json is excluded, so a manifest-only commit does not match.
+# - Pushes made with GITHUB_TOKEN do not start new workflow runs.
+# - The job also skips github-actions[bot], in case a different token is used.
+
+name: Update notes manifest
+
+on:
+  push:
+    paths:
+      - "notes/**"
+      - "!notes/index.json"
+      - ".github/scripts/generate-notes-index.py"
+      - ".github/workflows/notes-manifest.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notes-manifest-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  manifest:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Regenerate notes/index.json
+        run: python3 .github/scripts/generate-notes-index.py
+
+      - name: Commit manifest if it changed
+        run: |
+          git add notes/index.json
+          if git diff --cached --quiet; then
+            echo "notes/index.json already matches the markdown files."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: regenerate notes/index.json"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
