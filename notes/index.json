@@ -49,6 +49,18 @@
       "group": "Chapters"
     },
     {
+      "file": "10-apis-frameworks-patterns.md",
+      "slug": "10-apis-frameworks-patterns",
+      "title": "Lesson 9: APIs, Frameworks and Design Patterns",
+      "group": "Chapters"
+    },
+    {
+      "file": "11-software-testing.md",
+      "slug": "11-software-testing",
+      "title": "Lesson 10: Software Testing (Ch 25) and the PyUnit Case Study",
+      "group": "Chapters"
+    },
+    {
       "file": "exam-prep/00-study-plan.md",
       "slug": "exam-prep/00-study-plan",
       "title": "COMP 2663 Final Exam Study Plan",
