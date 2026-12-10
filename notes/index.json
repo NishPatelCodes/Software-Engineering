@@ -37,6 +37,18 @@
       "group": "Chapters"
     },
     {
+      "file": "08-uml.md",
+      "slug": "08-uml",
+      "title": "Lesson 7: UML, the Unified Modeling Language (Chapter 16)",
+      "group": "Chapters"
+    },
+    {
+      "file": "09-design-principles.md",
+      "slug": "09-design-principles",
+      "title": "Lesson 8: Principles of Software Design (Ch 15)",
+      "group": "Chapters"
+    },
+    {
       "file": "exam-prep/00-study-plan.md",
       "slug": "exam-prep/00-study-plan",
       "title": "COMP 2663 Final Exam Study Plan",
