@@ -71,6 +71,12 @@
       "slug": "exam-prep/05-midterm-lessons",
       "title": "Sample Midterm (F2026) with Answers",
       "group": "Exam Prep"
+    },
+    {
+      "file": "exam-prep/12-sample-questions-answers.md",
+      "slug": "exam-prep/12-sample-questions-answers",
+      "title": "Final Exam Sample Questions: Model Answers (Q1–Q13)",
+      "group": "Exam Prep"
     }
   ]
 }
