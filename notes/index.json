@@ -11,6 +11,12 @@
       "slug": "01-intro-to-ai",
       "title": "Lesson 1: Introduction to AI (COMP 3613)",
       "group": "Chapters"
+    },
+    {
+      "file": "02-ml-types-overfitting-evaluation.md",
+      "slug": "02-ml-types-overfitting-evaluation",
+      "title": "Lesson 2: ML Types, Overfitting & Model Evaluation (COMP 3613)",
+      "group": "Chapters"
     }
   ]
 }
