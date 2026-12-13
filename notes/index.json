@@ -1,82 +1,16 @@
 {
   "chapters": [
     {
-      "file": "01-chapter1-introduction.md",
-      "slug": "01-chapter1-introduction",
-      "title": "Lesson 1: Chapter 1, Introduction",
+      "file": "00-study-plan.md",
+      "slug": "00-study-plan",
+      "title": "COMP 3613 Artificial Intelligence 1: Final Exam Study Plan",
       "group": "Chapters"
     },
     {
-      "file": "02-software-process.md",
-      "slug": "02-software-process",
-      "title": "Lesson 2: Software Process (Chapter 3)",
+      "file": "01-intro-to-ai.md",
+      "slug": "01-intro-to-ai",
+      "title": "Lesson 1: Introduction to AI (COMP 3613)",
       "group": "Chapters"
-    },
-    {
-      "file": "03-agile.md",
-      "slug": "03-agile",
-      "title": "Lesson 3: Agile Processes (Chapter 4)",
-      "group": "Chapters"
-    },
-    {
-      "file": "04-software-quality.md",
-      "slug": "04-software-quality",
-      "title": "Lesson 4: Software Quality (Chapter 2)",
-      "group": "Chapters"
-    },
-    {
-      "file": "06-requirements-principles.md",
-      "slug": "06-requirements-principles",
-      "title": "Lesson 5: Principles of Requirements Analysis (Chapter 10)",
-      "group": "Chapters"
-    },
-    {
-      "file": "07-high-level-and-detailed-requirements.md",
-      "slug": "07-high-level-and-detailed-requirements",
-      "title": "Lesson 6: High-Level and Detailed Requirements (Chapters 11 & 12)",
-      "group": "Chapters"
-    },
-    {
-      "file": "08-uml.md",
-      "slug": "08-uml",
-      "title": "Lesson 7: UML, the Unified Modeling Language (Chapter 16)",
-      "group": "Chapters"
-    },
-    {
-      "file": "09-design-principles.md",
-      "slug": "09-design-principles",
-      "title": "Lesson 8: Principles of Software Design (Ch 15)",
-      "group": "Chapters"
-    },
-    {
-      "file": "10-apis-frameworks-patterns.md",
-      "slug": "10-apis-frameworks-patterns",
-      "title": "Lesson 9: APIs, Frameworks and Design Patterns",
-      "group": "Chapters"
-    },
-    {
-      "file": "11-software-testing.md",
-      "slug": "11-software-testing",
-      "title": "Lesson 10: Software Testing (Ch 25) and the PyUnit Case Study",
-      "group": "Chapters"
-    },
-    {
-      "file": "exam-prep/00-study-plan.md",
-      "slug": "exam-prep/00-study-plan",
-      "title": "COMP 2663 Final Exam Study Plan",
-      "group": "Exam Prep"
-    },
-    {
-      "file": "exam-prep/05-midterm-lessons.md",
-      "slug": "exam-prep/05-midterm-lessons",
-      "title": "Sample Midterm (F2026) with Answers",
-      "group": "Exam Prep"
-    },
-    {
-      "file": "exam-prep/12-sample-questions-answers.md",
-      "slug": "exam-prep/12-sample-questions-answers",
-      "title": "Final Exam Sample Questions: Model Answers (Q1–Q13)",
-      "group": "Exam Prep"
     }
   ]
 }
