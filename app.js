@@ -289,7 +289,8 @@
     }
     const list = chapters.filter(isChapter);
     const position = chapter ? list.indexOf(chapter) : -1;
-    const kicker = position >= 0 ? `Chapter ${position + 1}` : "Chapter";
+    const lessonNumber = title.match(/^Lesson\s+(\d+)/i);
+    const kicker = lessonNumber ? `Lesson ${lessonNumber[1]}` : position >= 0 ? `Lesson ${position + 1}` : "Lesson";
     let name = title.replace(/^Lesson\s+\d+:\s*/i, "");
     name = name.replace(/\s*\(Chapters?\s+[\d\s&,and]+\)\s*/gi, " ");
     name = name.replace(/^Chapter\s+\d+[:,]?\s*/i, "");
@@ -515,7 +516,7 @@
       sections += info.sections;
     }
     const items = [
-      [META_ICONS.files, String(chapters.filter(isChapter).length), chapters.filter(isChapter).length === 1 ? "chapter" : "chapters"],
+      [META_ICONS.files, String(chapters.filter(isChapter).length), chapters.filter(isChapter).length === 1 ? "lesson" : "lessons"],
       [META_ICONS.list, String(sections), "sections"],
       [META_ICONS.clock, `~${minutes}`, "min read"],
     ];
@@ -611,7 +612,7 @@
       head.className = "section-head";
       const title = document.createElement("h2");
       title.className = "section-title";
-      title.textContent = "Chapters";
+      title.textContent = "Lessons";
       head.append(title, homeLead);
       homeLead.textContent = "No notes yet. Drop a Markdown file into notes/ and refresh.";
       groupsEl.append(head);
@@ -643,7 +644,7 @@
       icon.className = "section-icon";
       icon.append(svgIcon(isChapterGroup ? GROUP_ICONS.book : GROUP_ICONS.folder, 16));
       const label = document.createElement("span");
-      label.textContent = group.name;
+      label.textContent = isChapterGroup ? "Lessons" : group.name;
       const count = document.createElement("span");
       count.className = "section-count";
       count.textContent = String(group.items.length);
