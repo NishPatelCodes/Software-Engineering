@@ -17,6 +17,12 @@
       "slug": "02-ml-types-overfitting-evaluation",
       "title": "Lesson 2: ML Types, Overfitting & Model Evaluation (COMP 3613)",
       "group": "Chapters"
+    },
+    {
+      "file": "03-decision-trees.md",
+      "slug": "03-decision-trees",
+      "title": "Lesson 3: Inductive Decision Trees (COMP 3613)",
+      "group": "Chapters"
     }
   ]
 }
