@@ -23,6 +23,12 @@
       "slug": "04-confusion-matrix-metrics",
       "title": "Lesson 4: Confusion Matrix and Evaluation Metrics",
       "group": "Chapters"
+    },
+    {
+      "file": "05-search-uninformed.md",
+      "slug": "05-search-uninformed",
+      "title": "Lesson 5: Search Problems and Uninformed Search",
+      "group": "Chapters"
     }
   ]
 }
