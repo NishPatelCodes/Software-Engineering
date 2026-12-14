@@ -8,9 +8,11 @@
 *(Slides: "Linear Regression (Definition)", "Linear Regression and Gradient Descent", "log-regression". Textbook: AIMA 19.6)*
 
 **1. Linear vs non-linear problems**
+
 A **linear** problem is one where a straight line (or a flat plane, in more dimensions) does the job. For regression, that means the data roughly follows a line. For classification, it means a line can split class A from class B, which is called **linearly separable**. If you need a curve, the problem is **non-linear** and not linearly separable. Keep this in mind, because it's exactly why we need neural networks later (XOR is the classic case).
 
 **2. Linear regression**
+
 Linear regression predicts a **continuous number**, like a house price, from an attribute, like floor area. The model is
 
 **h(x) = w₀ + w₁x**
@@ -24,6 +26,7 @@ Real-life example from the slides: for Berkeley houses, the best line is **price
 The training goal is to find the line that fits the training points best, so that it generalizes to unseen data with a small error on the test set.
 
 **3. Residuals and the loss**
+
 The **residual** for one point is **εᵢ = yᵢ − ŷᵢ**, the real value minus the predicted value. That's the vertical gap between the point and the line.
 
 To get a single "how bad is this line" score, we square every residual and add them up (or average them). That's **squared-error loss, also called L2 loss**, and averaging it gives **MSE**:
@@ -33,6 +36,7 @@ To get a single "how bad is this line" score, we square every residual and add t
 *Why square the residuals?* Three reasons: positive and negative errors can't cancel out, big errors get punished much harder, and the squared function is smooth, so you can take its derivative. The flip side is the slides' limitation: **outliers distort the line**, because one far-off point has a huge squared error and drags the line toward itself.
 
 **4. Types of linear regression**
+
 - **Simple** regression has one attribute: y = w₀ + w₁x.
 - **Multiple** regression has many attributes: y = w₀ + w₁x₁ + w₂x₂ + … + wₙxₙ. Now it fits a **hyperplane** instead of a line. The least-squares approach needs **more examples than attributes**.
 - **Ridge** regression is L2 loss plus an **L2 regularization** penalty (the sum of w²). This punishes large weights.
@@ -41,10 +45,13 @@ To get a single "how bad is this line" score, we square every residual and add t
 *Why penalize big weights?* Big weights mean the model reacts wildly to tiny changes in the input, which is a sign of overfitting. The penalty keeps the model simpler. **Textbook extra:** L1 tends to push some weights to exactly 0, so lasso also does feature selection. L2 just shrinks all of them.
 
 **5. Two ways to find w₀ and w₁**
+
 **(a) Closed-form solution (the normal equation).** The loss is a bowl shape (**convex**, with **one global minimum**). At the bottom of the bowl the slope is zero, so you set the derivatives of the loss with respect to w₀ and w₁ to 0 and solve. This has a **unique solution**.
 
 **Textbook extra**, the formulas for simple regression:
+
 **w₁ = (NΣxy − ΣxΣy) / (NΣx² − (Σx)²)**
+
 **w₀ = (Σy − w₁Σx) / N**
 
 Tiny worked example with points (1,2), (2,4), (3,5):
@@ -108,9 +115,11 @@ Because the linear regression loss is convex, gradient descent **reaches the uni
 **Textbook extra:** *batch* gradient descent uses all examples for each step. *Stochastic* gradient descent (SGD) uses one random example per step, which is noisier but much faster. *Mini-batch* is in between.
 
 **8. Limitations of linear regression**
+
 It assumes a **linear** relationship, it only handles **numerical** data, and it's sensitive to **noisy data and outliers**.
 
 **9. Logistic regression: classification, despite the name**
+
 Now the outcome is a class, **y ∈ {0, 1}**, like spam or not spam. We still compute a linear score, **z = w·x = w₀ + w₁x₁ + … + wₙxₙ**, but we need to turn it into a decision.
 
 *Option 1, a hard threshold:* output 1 if z ≥ 0, otherwise 0. The problem is that this step is **not differentiable at z = 0** (and flat everywhere else), so gradient descent has no slope to follow.
@@ -126,11 +135,13 @@ Now the outcome is a class, **y ∈ {0, 1}**, like spam or not spam. We still co
 "Logistic regression" means fitting the weights of this model to minimize loss on a data set.
 
 **10. The log-loss (binary cross-entropy)**
+
 What the loss should do:
 - If y = 1 and h is close to 1, the loss should be close to 0. If y = 1 and h is close to 0, the loss should be **high**.
 - The mirror image holds for y = 0.
 
 **Loss = −log(h) if y = 1, and −log(1 − h) if y = 0**
+
 Combined into one line: **Loss = −y·log(h) − (1 − y)·log(1 − h)**
 
 The empirical loss is the average over all m training examples, and the goal is to find the weights that minimize it.
@@ -140,6 +151,7 @@ Numbers: if y = 1 and h = 0.9, the loss is −ln 0.9 ≈ **0.11** (small). If y 
 *Why not just use MSE?* Because with a sigmoid inside, MSE gives a bumpy (non-convex) loss, while log-loss stays **convex**, so gradient descent works cleanly.
 
 **11. The 7 training steps for logistic regression**
+
 1. **Initialize** the weights randomly.
 2. **Forward propagation:** compute z = w·x for each example.
 3. **Apply the sigmoid** to get ŷ = σ(z).
@@ -154,6 +166,7 @@ Notice that steps 2 to 6 are already "forward pass, loss, gradients, update". Th
 *(Slides: "ANN Introduction", start of "ANN_Backprop". Textbook: AIMA 21.1)*
 
 **1. Why copy the brain?**
+
 The slides' contrast: at arithmetic, one brain is worth about a tenth of a pocket calculator, but at vision it's worth about 1,000 supercomputers. Computers win at remembering arbitrary details, and brains win at remembering real-world facts. Most importantly, **a computer must be programmed explicitly, while the brain learns from experience.**
 
 The brain's advantages come from **distributed processing and representation**:
@@ -175,6 +188,7 @@ The brain's advantages come from **distributed processing and representation**:
 **Learning happens through electro-chemical changes at the synapses.** In an ANN, learning means **changing the weights**.
 
 **3. The perceptron (one artificial neuron)**
+
 A node produces its output in three steps:
 1. **Multiply** each input by the weight of its connection.
 2. **Sum** all the weighted inputs and **subtract the threshold**, which gives the total weighted input.
@@ -192,6 +206,7 @@ Worked example, a perceptron for AND with w₁ = w₂ = 1, threshold 1.5, and a 
 Notice that a single perceptron with a sigmoid is exactly logistic regression from Part 1.
 
 **4. History** (a classic "who and when" question)
+
 - 1890, William James: a neural process of learning.
 - 1943, **McCulloch and Pitts**: the first mathematical neuron model.
 - 1954, Hebb and IBM: the first simulations.
@@ -200,6 +215,7 @@ Notice that a single perceptron with a sigmoid is exactly logistic regression fr
 - 1985–86, the comeback: **multi-layer nets trained with back-propagation** (the PDP group).
 
 **5. Feedforward vs recurrent networks**
+
 - **Feedforward:** connections go **one way only** (input to output). It's a **directed acyclic graph** with no loops and no memory, so the output depends only on the current input.
 - **Recurrent:** outputs are fed **back into its own inputs**, so the network has **internal state or memory** (a dynamical system).
 
@@ -226,6 +242,7 @@ flowchart LR
 That's the textbook's network: 2 inputs, one hidden layer of 2 units, 1 output. Each node is called a **unit**. Unit j computes **aⱼ = gⱼ(Σᵢ wᵢ,ⱼ aᵢ)**, where wᵢ,ⱼ is the weight on the link from unit i to unit j and gⱼ is a **nonlinear activation function**. Chaining these makes the whole network one big nested function of the inputs.
 
 **6. Hidden layers**
+
 Hidden layers do the intermediate computations between input and output. Each layer **transforms the previous layer's representation into a new one**, and deep networks often discover **meaningful intermediate representations** on their own. Real-life example for faces: the first layer finds edges, the next finds eyes and noses, and the next finds whole faces.
 
 **7. Activation functions** (know the formula, range and where each is used)
@@ -243,6 +260,7 @@ Hidden layers do the intermediate computations between input and output. Each la
 Softmax example: scores (2, 1, 0) give e² ≈ 7.39, e¹ ≈ 2.72, e⁰ = 1, total ≈ 11.1, so the probabilities are about **0.67, 0.24, 0.09**.
 
 **Why have an activation function at all?** This is a classic exam question.
+
 1. **It introduces non-linearity.** Without one, every layer is just a weighted sum, and a weighted sum of weighted sums is *still* a linear function. A 100-layer network would collapse into one straight line.
 2. **It lets the network learn complex, non-linear relationships** between features.
 
@@ -251,6 +269,7 @@ The choice affects training speed, convergence, and what the model can learn, an
 **Textbook extra:** sigmoid and tanh **saturate**. At large |x| their slope is almost 0, so gradients vanish in deep networks. ReLU doesn't saturate for positive x, which is why it's preferred in hidden layers.
 
 **8. Input encoding**
+
 - Boolean: false becomes 0 and true becomes 1 (or −1 and +1).
 - Numeric attributes are used as they are, usually after normalizing.
 - **Categorical attributes with more than 2 values use one-hot encoding:** d values become d separate input bits, with only the matching bit set to 1. For marital status: single = 0,0,1; married = 0,1,0; divorced = 1,0,0.
@@ -268,6 +287,7 @@ The choice affects training speed, convergence, and what the model can learn, an
 The binary cross-entropy loss is the same log-loss as in logistic regression: −y·log(h) − (1 − y)·log(1 − h).
 
 **10. XOR: why we need hidden layers**
+
 XOR outputs 1 if exactly one input is 1: (0,0)=0, (0,1)=1, (1,0)=1, (1,1)=0. Plot those points and the 1s sit on opposite corners, so **no single straight line can separate them. XOR is not linearly separable**, which means one perceptron can't learn it (that's the Minsky and Papert result).
 
 The fix is **a hidden layer with two neurons whose combined results classify correctly**:
@@ -285,6 +305,7 @@ The **parity** problem (output 1 if a bit string has an odd number of 1s) is XOR
 *(Slides: "ANN_Backprop", "ANN_BP (copy)", "ANN Design and Evaluation". Textbook: AIMA 21.1–21.4, 21.7)*
 
 **1. What backpropagation is**
+
 - It was defined in **1986** as the solution to updating weights in **multi-layer** networks, and it's **the most important ANN learning algorithm**.
 - The idea is simple: **the global error at the output is propagated backward to the nodes, and each weight is changed in proportion to its contribution to that error.**
 - The name comes from sending the error *back* through the network to correct all the weights.
@@ -295,11 +316,13 @@ The **parity** problem (output 1 if a bit string has an odd number of 1s) is XOR
 Real-life example: a restaurant gets a bad review. The manager (the output) passes the blame back to the chefs, and each chef is blamed according to how much their dish contributed. Then each chef passes blame back to their suppliers, again in proportion. Everyone adjusts a little.
 
 **2. It's gradient descent on the error surface**
+
 Picture the error E as a landscape over weight space (w₁, w₂, …). Backprop does **gradient descent in weight space toward a minimum error**, using a step size (learning rate) α. The gradient **∂E/∂w is the rate at which the error changes as the weights change.**
 
 The big difference from linear regression: **with hidden layers the error surface is not convex.** It has hills, valleys and plateaus, so gradient descent can get stuck in a **local minimum**.
 
 **3. The online backprop algorithm** (from the slides)
+
 1. Initialize the weights (small random values).
 2. Present a pattern and its target output.
 3. Compute the output with a **forward pass**, layer by layer.
@@ -309,6 +332,7 @@ The big difference from linear regression: **with hidden layers the error surfac
 Here aᵢ is the output of node i, which is the input into node j, and δⱼ is node j's error term.
 
 **The error terms** (textbook form, with sigmoid units and squared error):
+
 - **Output node:** **δₒ = (y − o) · o(1 − o)**, meaning the error times the sigmoid's slope.
 - **Hidden node:** **δₕ = h(1 − h) · Σ wₕₖ δₖ**, meaning the hidden node's slope times the *weighted sum of the deltas of the nodes it feeds*. That sum is the "blame flowing back".
 
@@ -396,6 +420,7 @@ How do you make sure a network is well trained? Set a **maximum acceptable error
 - **Metrics:** the design deck repeats Lesson 4 (accuracy, precision, recall, F1, specificity, MAE, MSE, multiclass, IoU, Dice).
 
 **9. Generalization and overfitting**
+
 - **The whole point of learning is to generalize to new cases. Otherwise you'd just use a lookup table.** Generalization is basically interpolation or regression over the training points.
 - **Parity experiment:** an n-bit parity net has about (n+1)² weights and 2ⁿ possible examples. Denker et al. (1987) showed that with 10-bit parity, **generalization happens once the number of training cases m is much larger than the number of weights W.**
 - **More data helps** because there are more chances to learn the real pattern, and the model is less able to memorize noise and outliers.
@@ -405,12 +430,14 @@ How do you make sure a network is well trained? Set a **maximum acceptable error
 - **Occam's razor (1300s):** "plurality should not be assumed without necessity". **The simplest model that explains most of the data is usually the best.**
 
 **How to prevent overfitting and control the number of effective weights:**
+
 1. **Tune the architecture:** reduce the number of layers and neurons, choosing the best number of hidden nodes and connections manually or automatically. You keep tweaking until the best *validation* error is reached, and the test set stays untouched until the end.
 2. **Early stopping**
 3. **A penalty term (regularization):** add a term to the loss that punishes complex models, like ridge and lasso in Part 1.
 4. **Feature selection:** fewer inputs mean fewer weights.
 
 **Early stopping in detail:**
+
 - Keep a **separate validation (tuning) set** and **watch its error while training**.
 - **The training error keeps falling.** The validation error falls at first, then **starts rising**. That turn is where overfitting begins.
 - **Stop just before the validation error rises**, and keep the weights from that point. That's the best model.
@@ -421,64 +448,64 @@ Real-life example: you're studying for this exam with the sample paper. At first
 
 ## Lesson 7 quiz (11 marks, midterm style, no calculator)
 
-**Q1 (1).** Give two reasons linear regression uses *squared* residuals instead of just adding up the residuals, and one drawback of squaring.
+**Q1 (1). Give two reasons linear regression uses *squared* residuals instead of just adding up the residuals, and one drawback of squaring.**
 
-**Q2 (1).** At the current weight w = 1, the gradient of the loss is +3 and α = 0.2. What's the new w? In one line, explain why w moved in that direction.
+**Q2 (1). At the current weight w = 1, the gradient of the loss is +3 and α = 0.2. What's the new w? In one line, explain why w moved in that direction.**
 
-**Q3 (1).** Give two differences between the closed-form solution and gradient descent. Why can't you use the closed form to train an ANN?
+**Q3 (1). Give two differences between the closed-form solution and gradient descent. Why can't you use the closed form to train an ANN?**
 
-**Q4 (1).** (a) What does the sigmoid output when z = 0? (b) The true label is y = 1. Which prediction has the larger log-loss, ŷ = 0.2 or ŷ = 0.8, and why? (c) Why not just use a hard 0/1 threshold?
+**Q4 (1). (a) What does the sigmoid output when z = 0? (b) The true label is y = 1. Which prediction has the larger log-loss, ŷ = 0.2 or ŷ = 0.8, and why? (c) Why not just use a hard 0/1 threshold?**
 
-**Q5 (1).** A 10-layer network uses **no** activation functions, just weighted sums. Why is it no more powerful than a single layer?
+**Q5 (1). A 10-layer network uses no activation functions, just weighted sums. Why is it no more powerful than a single layer?**
 
-**Q6 (1.5).** Pick the output activation and loss for each: (a) predicting a house price, (b) recognizing handwritten digits 0–9, (c) spam vs not spam.
+**Q6 (1.5). Pick the output activation and loss for each: (a) predicting a house price, (b) recognizing handwritten digits 0–9, (c) spam vs not spam.**
 
-**Q7 (1).** Why can't a single perceptron learn XOR? What's the smallest hidden layer the slides use to solve it, and what does each hidden neuron do?
+**Q7 (1). Why can't a single perceptron learn XOR? What's the smallest hidden layer the slides use to solve it, and what does each hidden neuron do?**
 
-**Q8 (1.5).** An output sigmoid unit outputs o = 0.8 with target y = 1 (squared error). Compute δₒ. If the input into that weight is a = 0.5 and α = 0.5, what's Δw? Does the weight go up or down?
+**Q8 (1.5). An output sigmoid unit outputs o = 0.8 with target y = 1 (squared error). Compute δₒ. If the input into that weight is a = 0.5 and α = 0.5, what's Δw? Does the weight go up or down?**
 
-**Q9 (1).** You have 1,000 training examples. How many weight updates happen in one epoch with (a) SGD, (b) mini-batches of 50, (c) batch gradient descent?
+**Q9 (1). You have 1,000 training examples. How many weight updates happen in one epoch with (a) SGD, (b) mini-batches of 50, (c) batch gradient descent?**
 
-**Q10 (1).** In early stopping, which error curve tells you when to stop, and what exactly does it do at that point? Why does stopping early reduce the effective number of weights? Name two other ways to prevent overfitting.
+**Q10 (1). In early stopping, which error curve tells you when to stop, and what exactly does it do at that point? Why does stopping early reduce the effective number of weights? Name two other ways to prevent overfitting.**
 
 ## Quiz with answers
 
-**Q1 (1).** Give two reasons linear regression uses *squared* residuals instead of just adding up the residuals, and one drawback of squaring.
+**Q1 (1). Give two reasons linear regression uses *squared* residuals instead of just adding up the residuals, and one drawback of squaring.**
 
 Squaring stops positive and negative errors cancelling, punishes big errors more, and is smooth/differentiable (any two). The drawback is that it's sensitive to outliers, because one far point dominates the loss and drags the line.
 
-**Q2 (1).** At the current weight w = 1, the gradient of the loss is +3 and α = 0.2. What's the new w? In one line, explain why w moved in that direction.
+**Q2 (1). At the current weight w = 1, the gradient of the loss is +3 and α = 0.2. What's the new w? In one line, explain why w moved in that direction.**
 
 w = 1 − 0.2 × 3 = 0.4. A positive gradient means increasing w increases the loss, so we move opposite to the slope (down).
 
-**Q3 (1).** Give two differences between the closed-form solution and gradient descent. Why can't you use the closed form to train an ANN?
+**Q3 (1). Give two differences between the closed-form solution and gradient descent. Why can't you use the closed form to train an ANN?**
 
 The closed form is exact but needs matrix inversion, which is slow for big data/many features, and it only works for linear regression with MSE. Gradient descent is approximate and iterative, scales well, and works with any differentiable loss. An ANN's loss (with hidden layers and nonlinear activations) has no closed-form solution where setting derivatives to 0 can be solved directly, and it's non-convex, so you must use iterative gradient descent (backprop).
 
-**Q4 (1).** (a) What does the sigmoid output when z = 0? (b) The true label is y = 1. Which prediction has the larger log-loss, ŷ = 0.2 or ŷ = 0.8, and why? (c) Why not just use a hard 0/1 threshold?
+**Q4 (1). (a) What does the sigmoid output when z = 0? (b) The true label is y = 1. Which prediction has the larger log-loss, ŷ = 0.2 or ŷ = 0.8, and why? (c) Why not just use a hard 0/1 threshold?**
 
 (a) 0.5. (b) ŷ = 0.2 has the larger loss, because loss = −log(ŷ) when y = 1 and −log(0.2) > −log(0.8). It's a confident wrong answer, so it's punished more. (Roughly 1.61 vs 0.22.) (c) The hard threshold is non-differentiable at 0 and flat elsewhere (gradient 0), so gradient descent has no slope to follow. It also gives no probability.
 
-**Q5 (1).** A 10-layer network uses **no** activation functions, just weighted sums. Why is it no more powerful than a single layer?
+**Q5 (1). A 10-layer network uses no activation functions, just weighted sums. Why is it no more powerful than a single layer?**
 
 A weighted sum of weighted sums is still a linear function, so all the layers collapse into one linear layer. You need non-linear activations to learn non-linear patterns like XOR.
 
-**Q6 (1.5).** Pick the output activation and loss for each: (a) predicting a house price, (b) recognizing handwritten digits 0–9, (c) spam vs not spam.
+**Q6 (1.5). Pick the output activation and loss for each: (a) predicting a house price, (b) recognizing handwritten digits 0–9, (c) spam vs not spam.**
 
 (a) linear output + MSE; (b) softmax with 10 output nodes + categorical cross-entropy; (c) sigmoid with 1 output node + binary cross-entropy. 0.5 marks each.
 
-**Q7 (1).** Why can't a single perceptron learn XOR? What's the smallest hidden layer the slides use to solve it, and what does each hidden neuron do?
+**Q7 (1). Why can't a single perceptron learn XOR? What's the smallest hidden layer the slides use to solve it, and what does each hidden neuron do?**
 
 A perceptron draws one straight line (a linear boundary), and XOR's 1s are on opposite corners, so it's not linearly separable (Minsky & Papert 1969). The slides use one hidden layer with 2 neurons. One acts like OR (x₁ + x₂ − 0.5 > 0), the other like AND (x₁ + x₂ − 1.5 > 0), and the output computes OR AND NOT AND (h₁ − h₂ − 0.5 > 0). Combining two lines gives a non-linear boundary.
 
-**Q8 (1.5).** An output sigmoid unit outputs o = 0.8 with target y = 1 (squared error). Compute δₒ. If the input into that weight is a = 0.5 and α = 0.5, what's Δw? Does the weight go up or down?
+**Q8 (1.5). An output sigmoid unit outputs o = 0.8 with target y = 1 (squared error). Compute δₒ. If the input into that weight is a = 0.5 and α = 0.5, what's Δw? Does the weight go up or down?**
 
 δₒ = (y − o) · o(1 − o) = 0.2 × 0.8 × 0.2 = 0.032. Δw = α · δ · a = 0.5 × 0.032 × 0.5 = 0.008. Positive, so the weight goes up, pushing o toward 1.
 
-**Q9 (1).** You have 1,000 training examples. How many weight updates happen in one epoch with (a) SGD, (b) mini-batches of 50, (c) batch gradient descent?
+**Q9 (1). You have 1,000 training examples. How many weight updates happen in one epoch with (a) SGD, (b) mini-batches of 50, (c) batch gradient descent?**
 
 (a) 1,000; (b) 1000/50 = 20; (c) 1.
 
-**Q10 (1).** In early stopping, which error curve tells you when to stop, and what exactly does it do at that point? Why does stopping early reduce the effective number of weights? Name two other ways to prevent overfitting.
+**Q10 (1). In early stopping, which error curve tells you when to stop, and what exactly does it do at that point? Why does stopping early reduce the effective number of weights? Name two other ways to prevent overfitting.**
 
 The validation-set error curve. Training error keeps falling, but you stop when the validation error stops falling and starts rising, and keep the weights from that minimum point. The weights start small and grow during training, so stopping early leaves fewer weights large/effective, which makes the model simpler (Occam's razor). Other methods: tune the architecture (fewer layers/neurons), regularization penalty term, feature selection, more training data (any two).
