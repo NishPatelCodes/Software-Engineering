@@ -226,26 +226,38 @@ The answer is **S → A → B → G with cost 6**. BFS would return S → A → 
 ## Quiz with answers (10 marks)
 
 **1. Name the four components of a search problem, using Romania as the example. (1)**
+
 State space (the cities), successor function with costs (drive to an adjacent city, cost = distance), initial state (Arad), and goal test (in Bucharest?).
 
 **2. Which data structure does each one use for the fringe: BFS, DFS, UCS? (1.5)**
+
+
 BFS uses a FIFO queue, DFS uses a LIFO stack, and UCS uses a priority queue ordered by path cost g(n).
 
 **3. Give the BFS and DFS orders for the A–O tree above. (2)**
+
+
 BFS: A, B, C, D, E, F, G, H, I, J, K, L, M, N, O.
+
 DFS: A, B, D, H, I, E, J, K, C, F, L, M, G, N, O.
 
 **4. Why is BFS optimal when all steps cost 1, but not when costs differ? (1)**
+
+
 BFS finds the path with the fewest actions. When every action costs 1, that's also the cheapest path. When costs differ, a longer path can be cheaper, so BFS can return a more expensive one.
 
 **5. Why is DFS not complete, and what's its big advantage? (1)**
+
 It can go down an infinite path or loop forever and never come back to explore the branch with the solution. Its advantage is linear memory, O(bm).
 
 **6. What does iterative deepening combine, and why is the repeated work acceptable? (1)**
+
 It combines DFS's linear memory with BFS's completeness and optimality (for unit costs). Most nodes are in the deepest level, so redoing the upper levels adds only about 11% (123,456 vs 111,111 for b = 10, d = 5).
 
 **7. Run UCS on S→A = 1, S→B = 5, A→B = 2, A→G = 10, B→G = 3. What path and cost does it return? (1.5)**
+
 S → A → B → G with cost 6. The pop order is S(0), A(1), B(3), then the stale B(5) is skipped, then G(6). G(11) was generated earlier, but G(6) is popped first.
 
 **8. What is the difference between a state and a node? (1)**
+
 A state is a configuration of the world. A node is a data structure in the search tree that holds a state plus its parent, the action that led to it, its path cost g and its depth. Many nodes can hold the same state.

@@ -229,28 +229,38 @@ Classify with a tree. Expressiveness and its limits (majority, parity, diagonal)
 ## Quiz with answers (10 marks)
 
 **1. What does each part of a decision tree represent: internal node, branch, leaf? (1)**
+
 An internal node tests one attribute, a branch is one value (outcome) of that test, and a leaf gives the predicted class.
 
 **2. Write the formula for entropy of a Boolean variable that is true with probability q. What is the entropy of a 50/50 split, and of a pure node? (1.5)**
+
 B(q) = −(q log₂ q + (1−q) log₂(1−q)). A 50/50 split has entropy **1 bit**, and a pure node has entropy **0**.
 
 **3. What is information gain, and how is it used to choose the root? (1.5)**
+
 Gain(A) = entropy before the split − remainder(A), where the remainder is the weighted average entropy of the child nodes. The attribute with the **highest gain** goes at the root, because it reduces uncertainty the most.
 
 **4. In Play Tennis, H(S) = 0.940, and the gains are Outlook 0.246, Humidity 0.152, Temp 0.029 and Windy 0.004. Which is the root, and why? (1)**
+
 **Outlook**, because it has the highest information gain.
 
 **5. In the textbook restaurant example, why is Patrons a better first split than Type? (1)**
+
 Gain(Patrons) ≈ 0.541 bits, but Gain(Type) = 0. Type leaves every branch at 50/50 Yes/No, so it tells you nothing, while Patrons makes the None and Some branches pure.
 
 **6. What does the learner do when no examples are left for a branch, or no attributes are left? (1)**
+
 In both cases it returns PLURALITY-VALUE, the majority class. With no examples left it uses the parent's examples; with no attributes left (the remaining examples are noisy or mixed) it uses the remaining examples.
 
 **7. Why is overfitting more likely with more attributes and less likely with more examples? (1)**
+
 Attributes are columns fixed by the problem design, and examples are rows. More columns with the same rows give more chances for coincidental patterns that the tree will learn. More rows wash those coincidences out.
 
 **8. Explain how pruning works on a validation set (or with χ² in the textbook). (1)**
+
 Work bottom-up. Replace a subtree with a majority leaf, and if validation accuracy stays the same or improves, keep the cut; otherwise put the subtree back. The textbook's χ² pruning keeps a split only if it's statistically significant compared with a random split (for example, χ² > 7.82 with 3 degrees of freedom at 5%).
 
 **9. Sample Q30: students A (80%, 6 hrs), B (60%, 8), C (90%, 3), D (75%, 5). The root is Attendance ≥ 75%. Predict each, give the Pass rule, and name one advantage and one disadvantage of trees. (1)**
+
+
 A Pass, B Fail, C Fail, D Pass. Pass rule: Attendance ≥ 75% **AND** study hours ≥ 5. The tree has 3 leaves. Advantage: easy to interpret. Disadvantage: can overfit, or is unstable. Attendance matters most because it's the root, the split with the highest information gain.

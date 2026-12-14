@@ -112,28 +112,41 @@ flowchart TD
 ## Quiz with answers (10 marks)
 
 **1. Give the slide definition of learning for a machine. Does ML use induction or deduction? (1)**
+
 An agent learns if it improves its performance on future tasks after making observations of the world. ML uses **induction**, building a general rule from specific examples.
 
 **2. Which learning type fits each case? (1.5)**
+
+
 (a) Grouping customers with no labels: **unsupervised**.
+
 (b) A robot that only learns whether it won at the end: **reinforcement**.
+
 (c) Predicting house prices from past sales: **supervised** (regression).
 
 **3. What's the difference between overfitting and underfitting? Which goes with high variance? (1.5)**
+
 Overfitting means the model is too complex and fits the training data, noise included, so it's great on training but poor on test. Underfitting means the model is too simple, so it's poor on both. **Overfitting** goes with high variance; underfitting goes with high bias.
 
 **4. What is Ockham's razor, and what kind of thing is it? (1)**
+
 Prefer the simplest hypothesis that is consistent with the data. It's an **inductive bias**, specifically a preference bias.
 
 **5. Name the 3 types of error. Which one can we rarely measure, and how do we estimate it? (1.5)**
+
 Training error, test error and true error. The **true error** (over the whole population) can rarely be measured, so we **estimate it with the test error** from an independent test set.
 
 **6. What's the validation set for, and why isn't it the same as the test set? (1)**
+
 It's for comparing model variations and tuning hyperparameters (model selection) on data the model hasn't trained on. The test set is kept untouched for one final, honest estimate. Using it during selection is "peeking" and makes the score look better than it really is.
 
 **7. When would you use k-fold cross-validation? For k = 5, how many times do you train? (1)**
+
 When the dataset is small, so you can't afford to set aside a large separate set. With k = 5 you train **5 times**, each time holding out a different fold.
 
 **8. A model gets 20 of 100 test examples wrong. Work out the 95% CI for its error rate. (1.5)**
+
+
 P = 20/100 = 0.2. sd = √(0.2 × 0.8 / 100) = √0.0016 = 0.04. 1.96 × 0.04 = 0.0784.
+
 CI = 0.2 ± 0.0784 = **[0.1216, 0.2784]**.

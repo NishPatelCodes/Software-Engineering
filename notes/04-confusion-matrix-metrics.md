@@ -183,29 +183,37 @@ The textbook describes evaluation with **loss functions**, which say how bad eac
 ## Quiz with answers (10 marks)
 
 **1. Difference between a false positive and a false negative, with a medical example of each. (1)**
+
 A false positive is actually negative but predicted positive, which is a false alarm. A false negative is actually positive but predicted negative, which is a miss.
 - Medical FP: a healthy patient is told "cancer", which causes stress and unneeded tests.
 - Medical FN: a cancer patient is told "no cancer", which is more dangerous because treatment is missed.
 
 **2. A covid test gives TP = 18, FN = 2, FP = 6, TN = 74. Calculate the accuracy, precision and recall. (3)**
+
 - Accuracy = (18+74)/100 = **92%**
 - Precision = 18/(18+6) = 18/24 = **75%**
 - Recall = 18/(18+2) = 18/20 = **90%**
 
 **3. For cancer screening, which matters more, precision or recall? Why? (1)**
+
 **Recall.** Missing a real cancer (a false negative) can cost a life, while a false alarm only means an extra test. So we accept lower precision to get high recall.
 
 **4. Why can 99% accuracy be misleading? (1)**
+
 Class imbalance. If 99% of the examples are negative, a model that always says "negative" scores 99% but catches 0 positives, so its recall is 0. Also, if the 99% is *training* accuracy, it may signal overfitting.
 
 **5. In the Cat/Dog/Rabbit matrix, what's Dog's recall, and which row or column did you use? (1)**
+
 31/40 = **77.5%**, using the **Dog row** (the actual dogs). Precision would use the Dog column: 31/39 ≈ 79.5%.
 
 **6. Actual 4, 6, 10 and predicted 5, 6, 7. Find the MAE and MSE. (1)**
+
 The errors are 1, 0 and 3. MAE = 4/3 ≈ **1.33**. MSE = (1+0+9)/3 = 10/3 ≈ **3.33**.
 
 **7. What does IoU measure, and what threshold usually counts as a correct detection? (1)**
+
 The overlap between the predicted box and the true box, as area of intersection ÷ area of union. IoU **> 0.5** usually counts as a correct detection.
 
 **8. You trained two networks with a 70/30 split. Which test tells you if one is really better, and what are b and c? (1)**
+
 **McNemar's test**: (|b − c|)² / (b + c). b is the number of test examples model A got right and model B got wrong, and c is the reverse. With 10-fold cross-validation you'd use a paired t-test instead.

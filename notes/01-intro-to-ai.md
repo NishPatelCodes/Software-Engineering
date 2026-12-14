@@ -52,27 +52,35 @@ Deep Blue beats Kasparov (1997); Robbins conjecture proved (1996); DART logistic
 ## Quiz with answers (10 marks)
 
 **1. Who proposed the Turing Test, in what year, and what does it test? (1)**
+
 Alan Turing, in 1950 ("Computing Machinery and Intelligence"). It tests whether a machine can *behave* intelligently: if a human judge chatting by text can't tell the machine from a person (the Imitation Game), the machine passes.
 
 **2. Name the 4 views of AI. Which one does the textbook advocate? (2)**
+
 Thinking humanly (cognitive modelling), acting humanly (Turing Test), thinking rationally (laws of thought / logic), and acting rationally (rational agents). The textbook advocates **acting rationally**.
 
 **3. Write the agent function and say what P\* and A mean. (1)**
+
 f : P\* → A. P\* is the percept history (every percept so far) and A is the action.
 
 **4. True or false: all AI systems use machine learning. (1)**
+
 **False.** Expert systems and search algorithms are AI with no learning.
 
 **5. Is a chess engine narrow AI or AGI? Explain the difference. (1)**
+
 **Narrow AI.** Narrow AI does one specific task. AGI would have broad, human-like ability across any task, and it doesn't exist yet.
 
 **6. What were 1980s expert systems based on? (1)**
+
 **Rule-based reasoning** (sample Q15, answer A; the answer key's "C" is wrong).
 
 **7. What is an AI hallucination, and why is it a problem? (1)**
+
 The AI produces made-up or wrong information presented as if it were true, like a fake citation. People trust it, so it spreads misinformation and leads to bad decisions, which is especially risky in medicine and law.
 
 **8. Give 2 ethical concerns with a one-line explanation each. (2)**
+
 Any two of these:
 - **Bias:** a model inherits bias from its training data, for example a hiring model that favours one gender.
 - **Privacy:** AI collects and uses personal data without consent, like face tracking.
