@@ -1,7 +1,7 @@
-# Lesson 6: Informed Search, A* and Heuristics
+# Lesson 6: Informed Search, A\* and Heuristics
 
-**Source:** the prof's `Search – Informed (Heuristic) Strategies` deck, plus the admissibility slides from `Evolving heuristics for A* search`. **Textbook:** AIMA 4th ed. Chapter 3 (sections 3.5–3.6).
-**On the exam:** expect A* traces, admissible vs consistent, when A* stops, dominance, and 8-puzzle heuristics.
+**Source:** the prof's `Search – Informed (Heuristic) Strategies` deck, plus the admissibility slides from `Evolving heuristics for A\* search`. **Textbook:** AIMA 4th ed. Chapter 3 (sections 3.5–3.6).
+**On the exam:** expect A\* traces, admissible vs consistent, when A\* stops, dominance, and 8-puzzle heuristics.
 
 ---
 
@@ -12,7 +12,7 @@ Uninformed search only knows the cost *so far*, g(n). It has no idea which direc
 | | Uninformed | Informed |
 |---|---|---|
 | Knows | problem definition, g(n), goal test | all of that **plus h(n)** |
-| Evaluation function | f(n) = g(n) | f(n) = g(n) + h(n) for A* |
+| Evaluation function | f(n) = g(n) | f(n) = g(n) + h(n) for A\* |
 
 - A heuristic is **designed for one specific problem**. Examples from the slides are straight-line (Euclidean) distance to Bucharest, and Manhattan distance on a grid.
 - Real-life version: you're driving to Halifax with no GPS. Uninformed search tries every road equally. Informed search says "Halifax is roughly south-east of here, so try roads heading that way first."
@@ -32,9 +32,9 @@ graph LR
 - **Not complete** in tree search, because it can loop or follow an infinite branch, just like DFS.
 - **Worst case O(b^m)** time and space, "like a badly guided DFS". With a good heuristic it can drop a lot.
 
-## 3. A* search: f(n) = g(n) + h(n)
+## 3. A\* search: f(n) = g(n) + h(n)
 
-A* combines the two ideas from before:
+A\* combines the two ideas from before:
 
 - **UCS** sorts by g(n), the cost *so far* (it looks backward).
 - **Greedy** sorts by h(n), the estimate *to go* (it looks forward).
@@ -48,7 +48,7 @@ graph TD
   G["Greedy: f = h (estimate to goal)"] --> AS
 ```
 
-## 4. Worked A* trace on Romania (written as f = g + h)
+## 4. Worked A\* trace on Romania (written as f = g + h)
 
 1. Fringe holds Arad 366 = 0 + 366.
 2. Expand Arad, adding Sibiu **393** = 140 + 253, Timisoara 447, Zerind 449.
@@ -70,7 +70,7 @@ graph LR
   P --> B2[Bucharest 418: popped, goal]
 ```
 
-## 5. When does A* stop?
+## 5. When does A\* stop?
 
 Only when a goal is **dequeued (popped)** from the fringe, never when it's first generated or added.
 
@@ -82,11 +82,11 @@ Small example from the slides: S→A costs 2 with h(A) = 2, S→B costs 2 with h
 
 Step 5 of the Romania trace is the same trap: Bucharest 450 showed up first, but Pitesti (417) was still cheaper to look at.
 
-**Textbook extra:** A* is just UCS with a heuristic added. Set h(n) = 0 and A* *becomes* UCS. Set g(n) = 0 and you get greedy.
+**Textbook extra:** A\* is just UCS with a heuristic added. Set h(n) = 0 and A\* *becomes* UCS. Set g(n) = 0 and you get greedy.
 
 ---
 
-## 6. A* can fail if h is bad
+## 6. A\* can fail if h is bad
 
 The graph: S→A costs 1, A→G costs 3, S→G costs 5. The heuristic says h(S) = 7, h(A) = 6, h(G) = 0.
 
@@ -97,27 +97,27 @@ What went wrong is that h(A) = 6 but the real cost from A to the goal is only 3.
 
 ## 7. Admissible heuristic: never overestimate
 
-$$0 \le h(n) \le h^*(n)$$
+**0 ≤ h(n) ≤ h\*(n)**
 
 - h\*(n) is the *true* cheapest cost from n to a goal. An admissible heuristic is **optimistic**: it can underestimate but never overestimate.
 - Straight-line distance is admissible because no road is shorter than a straight line.
 - **Theorem: if h is admissible, A\* tree search is optimal.**
 - An inadmissible (pessimistic) h traps good plans on the fringe. An admissible (optimistic) h only slows down bad plans and never outweighs the true costs.
-- Coming up with admissible heuristics is most of the work of using A* in practice.
+- Coming up with admissible heuristics is most of the work of using A\* in practice.
 
-## 8. Why A* is optimal (the proof idea, in words)
+## 8. Why A\* is optimal (the proof idea, in words)
 
 Let A be the optimal goal and B a worse goal that's sitting on the fringe. Some ancestor n of A is also on the fringe (maybe A itself).
 
 1. **f(n) ≤ f(A)**, because h never overestimates, so f(n) is an underestimate of A's true cost. At A itself, h = 0, so f(A) = g(A).
 2. **f(A) < f(B)**, because B is suboptimal, so g(A) < g(B), and h = 0 at both goals.
-3. So **n is expanded before B**. That holds for every ancestor of A, so A comes off the fringe before B, which means A* returns the optimal goal.
+3. So **n is expanded before B**. That holds for every ancestor of A, so A comes off the fringe before B, which means A\* returns the optimal goal.
 
 ## 9. Consistent heuristic: a stronger condition, needed for graph search
 
 For every node n and every successor n′:
 
-$$h(n) \le c(n, a, n') + h(n')$$
+**h(n) ≤ c(n, a, n′) + h(n′)**
 
 - In plain words, the estimate can't drop by more than the step actually costs. It's a form of the **triangle inequality**.
 - The slide example: h(A) = 4, h(C) = 1, and A→C costs 1. Then 4 − 1 = 3 > 1, so h is **inconsistent**, even though it may still be admissible. Lowering h(A) to 2 fixes it.
@@ -130,9 +130,9 @@ Consistency has three consequences:
 
 So for the exam: **tree search needs admissible, and graph search needs consistent.**
 
-## 10. Properties of A*
+## 10. Properties of A\*
 
-| Property | A* |
+| Property | A\* |
 |---|---|
 | Complete? | Yes (finite b, step costs > 0) |
 | Optimal? | Yes (admissible for tree search, consistent for graph search) |
@@ -140,14 +140,14 @@ So for the exam: **tree search needs admissible, and graph search needs consiste
 | Space | Exponential, because it keeps **every generated node** in memory |
 
 - **Main con:** it usually **runs out of memory before it runs out of time**, so it isn't practical for large problems.
-- **Automatic pruning:** A* never expands a node with f greater than the optimal goal's cost. Timisoara (447 > 418) is never expanded, so its whole subtree is thrown away.
+- **Automatic pruning:** A\* never expands a node with f greater than the optimal goal's cost. Timisoara (447 > 418) is never expanded, so its whole subtree is thrown away.
 - **Optimally efficient:** with a consistent h, *no other* optimal algorithm using the same heuristic is guaranteed to expand fewer nodes.
-- **UCS vs A\* contours:** UCS spreads out equally in every direction. A* stretches toward the goal but still "hedges its bets" to stay optimal.
+- **UCS vs A\* contours:** UCS spreads out equally in every direction. A\* stretches toward the goal but still "hedges its bets" to stay optimal.
 
-## 11. Fixing A*'s memory problem
+## 11. Fixing A\*'s memory problem
 
 - **RBFS (recursive best-first search)** searches like DFS and only stores the current path. It remembers the **f-limit**, the best alternative path from any ancestor. If the current node's f goes above the f-limit, it unwinds back to that alternative and saves the best f value it saw on the way. It's optimal if h is admissible, uses **linear space**, and takes exponential time in the worst case.
-- **SMA\*** runs like A* until memory is full, then **drops the worst node**, the one with the highest f, and keeps going.
+- **SMA\*** runs like A\* until memory is full, then **drops the worst node**, the one with the highest f, and keeps going.
 - **Textbook extras** (named in the outline): IDA\* is iterative deepening that uses an f-cost limit instead of a depth limit. Beam search keeps only the best k nodes, so it's fast but not complete or optimal. Weighted A\* uses f = g + W·h with W > 1, which is faster but can be suboptimal (by at most a factor of W).
 
 ## 12. Making heuristics: the 8-puzzle
@@ -168,7 +168,7 @@ Average nodes expanded:
 | Manhattan (h2) | 12 | 25 | 73 |
 
 - **Dominance:** h2(n) ≥ h1(n) for every n, so **h2 dominates h1** and will never expand more nodes. The rule is to use the *biggest* h you can, as long as it **doesn't overestimate** and isn't too slow to compute.
-- **What if you used the true cost as h?** It's admissible, and A* would expand only the nodes on the optimal path. But computing it means solving the whole problem, which defeats the purpose. That's the trade-off: a more accurate h means fewer nodes but more work per node.
+- **What if you used the true cost as h?** It's admissible, and A\* would expand only the nodes on the optimal path. But computing it means solving the whole problem, which defeats the purpose. That's the trade-off: a more accurate h means fewer nodes but more work per node.
 
 ## 13. More ways to get heuristics
 
@@ -195,11 +195,11 @@ The reason is that each "not generally" combination can grow bigger than the tru
 
 ## Quiz with answers (10 marks)
 
-**1. What does each of greedy, UCS and A* sort the fringe by? Which of them are optimal, and under what condition? (1.5)**
+**1. What does each of greedy, UCS and A\* sort the fringe by? Which of them are optimal, and under what condition? (1.5)**
 
-Greedy sorts by h(n), UCS by g(n), and A* by f(n) = g(n) + h(n). Greedy is not optimal. UCS is optimal (step costs > 0). A* is optimal when h is admissible (tree search) or consistent (graph search).
+Greedy sorts by h(n), UCS by g(n), and A\* by f(n) = g(n) + h(n). Greedy is not optimal. UCS is optimal (step costs > 0). A\* is optimal when h is admissible (tree search) or consistent (graph search).
 
-**2. Run A* on S→A = 1, S→B = 4, A→B = 2, A→C = 5, B→C = 1, C→G = 3, with h(S) = 6, h(A) = 5, h(B) = 3, h(C) = 2, h(G) = 0. Show the pop order and give the path and cost. (2)**
+**2. Run A\* on S→A = 1, S→B = 4, A→B = 2, A→C = 5, B→C = 1, C→G = 3, with h(S) = 6, h(A) = 5, h(B) = 3, h(C) = 2, h(G) = 0. Show the pop order and give the path and cost. (2)**
 
 Pop S (f = 0 + 6 = 6), adding A (1 + 5 = 6) and B (4 + 3 = 7).
 
@@ -211,7 +211,7 @@ Pop C (6), adding G (7 + 0 = 7).
 
 Pop G (7), which is the goal. The path is S → A → B → C → G with cost 7. The older entries B (7) and C (8) are worse copies and never matter.
 
-**3. Why must A* stop when a goal is dequeued and not when it's enqueued? (1)**
+**3. Why must A\* stop when a goal is dequeued and not when it's enqueued? (1)**
 
 When a goal is first generated, a cheaper path to it might still be waiting on the fringe. Only when the goal has the lowest f on the fringe do we know nothing cheaper is left. Example: S→A = 2 (h = 2), S→B = 2 (h = 1), A→G = 2, B→G = 3. Stopping at enqueue gives G via B at cost 5, but popping properly gives G via A at cost 4. Romania shows the same thing: Bucharest 450 appears first, but Bucharest 418 is popped.
 
@@ -231,11 +231,11 @@ max(h1, h2) and (h1 + h2)/2 are guaranteed, because each is at most the bigger o
 
 Computing the true cost at every node means solving the problem itself, so each heuristic call is as expensive as the whole search. A more accurate heuristic means fewer nodes but more work per node.
 
-**8. What is A*'s main practical weakness, and how does RBFS fix it? (1)**
+**8. What is A\*'s main practical weakness, and how does RBFS fix it? (1)**
 
-A* keeps every generated node in memory (exponential space), so it runs out of memory before it runs out of time. RBFS searches like DFS and keeps only the current path plus an f-limit for the best alternative. When the current f goes above that limit it unwinds and remembers the best f, so it uses linear space and stays optimal with an admissible h.
+A\* keeps every generated node in memory (exponential space), so it runs out of memory before it runs out of time. RBFS searches like DFS and keeps only the current path plus an f-limit for the best alternative. When the current f goes above that limit it unwinds and remembers the best f, so it uses linear space and stays optimal with an admissible h.
 
-**9. True or false: (a) every admissible heuristic is consistent, (b) A* with h = 0 is UCS, (c) greedy best-first search is complete. (0.5)**
+**9. True or false: (a) every admissible heuristic is consistent, (b) A\* with h = 0 is UCS, (c) greedy best-first search is complete. (0.5)**
 
 (a) False: every consistent heuristic is admissible, not the other way round.
 

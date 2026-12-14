@@ -38,7 +38,7 @@ flowchart TD
 2. The node has too few observations (< threshold). Predict the **majority class** in that leaf.
 
 ## Entropy
-$$H(Y) = -\sum_{i=1}^{k} P_i \log_2 P_i$$
+**H(Y) = −Σᵢ Pᵢ log₂ Pᵢ** (sum over i = 1 to k)
 - k = number of values Y can take.
 - Large entropy = spread out (mixed). Small = concentrated. **H(Y) = 0 means homogeneous (pure).**
 - Examples:
@@ -49,8 +49,9 @@ $$H(Y) = -\sum_{i=1}^{k} P_i \log_2 P_i$$
 - Two classes with p positive and n negative examples: H = −(p/(p+n))log₂(p/(p+n)) − (n/(p+n))log₂(n/(p+n)). 50/50 → 1.
 
 ## Conditional entropy and information gain
-$$H(Y|X) = \sum_{j} P(X=v_j)\, H(Y|X=v_j)$$
-$$IG(Y|X) = H(Y) - H(Y|X)$$
+**H(Y|X) = Σⱼ P(X = vⱼ) · H(Y | X = vⱼ)**
+
+**IG(Y|X) = H(Y) − H(Y|X)**
 - That's a **weighted average** of the entropy in each branch. **Choose the attribute with the greatest IG.**
 
 ## Worked example: Play Tennis (14 days, 9 Yes / 5 No)
@@ -192,11 +193,15 @@ The learned 12-example tree (Patrons → Hungry → Type → Fri/Sat) is **consi
 
 ## 4. Entropy: measuring uncertainty
 More information = less entropy. Always-heads coin = **0**. Fair coin = **1 bit**. Fair 4-sided die = **2 bits**. 99%-heads coin ≈ **0.08 bits**.
-$$H(V) = -\sum_k P(v_k)\log_2 P(v_k)$$
+**H(V) = −Σₖ P(vₖ) log₂ P(vₖ)**
+
 **B(q) = −(q log₂q + (1−q) log₂(1−q))**. A set with p positive and n negative examples has entropy B(p/(p+n)). Restaurant (6/6) = B(0.5) = **1 bit**.
 
 ## 5. Information gain: picking the best attribute
-$$\text{Remainder}(A) = \sum_k \frac{p_k+n_k}{p+n}\,B\!\left(\frac{p_k}{p_k+n_k}\right) \qquad \text{Gain}(A) = B\!\left(\frac{p}{p+n}\right) - \text{Remainder}(A)$$
+**Remainder(A) = Σₖ [(pₖ + nₖ)/(p + n)] · B(pₖ/(pₖ + nₖ))**
+
+**Gain(A) = B(p/(p + n)) − Remainder(A)**
+
 Gain = how much uncertainty the test removes. **The highest gain wins.**
 - **Patrons:** None 2 (0 Yes) B = 0. Some 4 (all Yes) B = 0. Full 6 (2 Yes / 4 No) B ≈ 0.918. Remainder = (6/12)(0.918) ≈ 0.459 → **Gain ≈ 0.541 bits**.
 - **Type:** French 1/1, Italian 1/1, Thai 2/2, Burger 2/2 → all 50/50, so B = 1 everywhere → **Gain = 0**.
