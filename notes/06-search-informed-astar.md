@@ -1,6 +1,6 @@
-# Lesson 6: Informed Search, A\* and Heuristics
+# Lesson 6: Informed Search, A* and Heuristics
 
-**Source:** the prof's `Search – Informed (Heuristic) Strategies` deck, plus the admissibility slides from `Evolving heuristics for A\* search`. **Textbook:** AIMA 4th ed. Chapter 3 (sections 3.5–3.6).
+**Source:** the prof's `Search – Informed (Heuristic) Strategies` deck, plus the admissibility slides from `Evolving heuristics for A* search`. **Textbook:** AIMA 4th ed. Chapter 3 (sections 3.5–3.6).
 **On the exam:** expect A\* traces, admissible vs consistent, when A\* stops, dominance, and 8-puzzle heuristics.
 
 ---
@@ -32,7 +32,7 @@ graph LR
 - **Not complete** in tree search, because it can loop or follow an infinite branch, just like DFS.
 - **Worst case O(b^m)** time and space, "like a badly guided DFS". With a good heuristic it can drop a lot.
 
-## 3. A\* search: f(n) = g(n) + h(n)
+## 3. A* search: f(n) = g(n) + h(n)
 
 A\* combines the two ideas from before:
 
@@ -48,7 +48,7 @@ graph TD
   G["Greedy: f = h (estimate to goal)"] --> AS
 ```
 
-## 4. Worked A\* trace on Romania (written as f = g + h)
+## 4. Worked A* trace on Romania (written as f = g + h)
 
 1. Fringe holds Arad 366 = 0 + 366.
 2. Expand Arad, adding Sibiu **393** = 140 + 253, Timisoara 447, Zerind 449.
@@ -70,7 +70,7 @@ graph LR
   P --> B2[Bucharest 418: popped, goal]
 ```
 
-## 5. When does A\* stop?
+## 5. When does A* stop?
 
 Only when a goal is **dequeued (popped)** from the fringe, never when it's first generated or added.
 
@@ -86,7 +86,7 @@ Step 5 of the Romania trace is the same trap: Bucharest 450 showed up first, but
 
 ---
 
-## 6. A\* can fail if h is bad
+## 6. A* can fail if h is bad
 
 The graph: S→A costs 1, A→G costs 3, S→G costs 5. The heuristic says h(S) = 7, h(A) = 6, h(G) = 0.
 
@@ -105,7 +105,7 @@ What went wrong is that h(A) = 6 but the real cost from A to the goal is only 3.
 - An inadmissible (pessimistic) h traps good plans on the fringe. An admissible (optimistic) h only slows down bad plans and never outweighs the true costs.
 - Coming up with admissible heuristics is most of the work of using A\* in practice.
 
-## 8. Why A\* is optimal (the proof idea, in words)
+## 8. Why A* is optimal (the proof idea, in words)
 
 Let A be the optimal goal and B a worse goal that's sitting on the fringe. Some ancestor n of A is also on the fringe (maybe A itself).
 
@@ -130,7 +130,7 @@ Consistency has three consequences:
 
 So for the exam: **tree search needs admissible, and graph search needs consistent.**
 
-## 10. Properties of A\*
+## 10. Properties of A*
 
 | Property | A\* |
 |---|---|
@@ -144,7 +144,7 @@ So for the exam: **tree search needs admissible, and graph search needs consiste
 - **Optimally efficient:** with a consistent h, *no other* optimal algorithm using the same heuristic is guaranteed to expand fewer nodes.
 - **UCS vs A\* contours:** UCS spreads out equally in every direction. A\* stretches toward the goal but still "hedges its bets" to stay optimal.
 
-## 11. Fixing A\*'s memory problem
+## 11. Fixing A*'s memory problem
 
 - **RBFS (recursive best-first search)** searches like DFS and only stores the current path. It remembers the **f-limit**, the best alternative path from any ancestor. If the current node's f goes above the f-limit, it unwinds back to that alternative and saves the best f value it saw on the way. It's optimal if h is admissible, uses **linear space**, and takes exponential time in the worst case.
 - **SMA\*** runs like A\* until memory is full, then **drops the worst node**, the one with the highest f, and keeps going.
