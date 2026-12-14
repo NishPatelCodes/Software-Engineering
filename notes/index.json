@@ -1,12 +1,6 @@
 {
   "chapters": [
     {
-      "file": "00-study-plan.md",
-      "slug": "00-study-plan",
-      "title": "COMP 3613 Artificial Intelligence 1: Final Exam Study Plan",
-      "group": "Chapters"
-    },
-    {
       "file": "01-intro-to-ai.md",
       "slug": "01-intro-to-ai",
       "title": "Lesson 1: Introduction to AI (COMP 3613)",
