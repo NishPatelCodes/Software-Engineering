@@ -17,6 +17,12 @@
       "slug": "03-decision-trees",
       "title": "Lesson 3: Inductive Decision Trees (COMP 3613)",
       "group": "Chapters"
+    },
+    {
+      "file": "04-confusion-matrix-metrics.md",
+      "slug": "04-confusion-matrix-metrics",
+      "title": "Lesson 4: Confusion Matrix and Evaluation Metrics",
+      "group": "Chapters"
     }
   ]
 }
