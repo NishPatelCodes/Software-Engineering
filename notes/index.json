@@ -41,6 +41,12 @@
       "slug": "07-regression-ann-backprop",
       "title": "Lesson 7: Regression, gradient descent and neural networks",
       "group": "Chapters"
+    },
+    {
+      "file": "08-agents-pl-evo-summary.md",
+      "slug": "08-agents-pl-evo-summary",
+      "title": "Lesson 8: Quick summary of Intelligent Agents, Propositional Logic and Evolutionary Search",
+      "group": "Chapters"
     }
   ]
 }
