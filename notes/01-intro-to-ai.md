@@ -49,6 +49,137 @@ Deep Blue beats Kasparov (1997); Robbins conjecture proved (1996); DART logistic
 
 ---
 
+## Deep review: everything in Chapter 1 (for MCQs and true/false)
+
+### 1. What AI is
+
+AI is building systems that do tasks that normally need human intelligence, such as recognizing faces, understanding speech or making decisions. The sample exam's answer for the primary goal of AI is "perform tasks requiring human intelligence". Two safe real-world examples are facial recognition and virtual assistants like Siri.
+
+### 2. The four views of AI (a classic MCQ)
+
+| | Like a human (matches human performance) | Rationally (does the ideal "right thing") |
+|---|---|---|
+| Thinking (reasoning) | Thinking humanly: cognitive modelling | Thinking rationally: laws of thought (logic) |
+| Acting (behaviour) | Acting humanly: the Turing test | Acting rationally: rational agents ✅ |
+
+The top row is about reasoning and the bottom row about behaviour. The left column measures against humans, and the right column against an ideal standard called rationality. The textbook (and the course) advocates **acting rationally**.
+
+### 3. Acting humanly: the Turing test
+
+- **Alan Turing** proposed it in **1950** in "Computing Machinery and Intelligence". Trap: the 1956 Dartmouth meeting with John McCarthy is a different event.
+- He replaced the vague question "Can machines think?" with "Can machines *behave* intelligently?"
+- The test is the **Imitation Game**: a human judge chats by text with a hidden machine and a hidden human. If the judge can't reliably tell which is which, the machine passes.
+- Turing predicted that by 2000 a machine might have a **30% chance of fooling a lay person for 5 minutes**. A lay person is an ordinary non-expert.
+- The slides' criticism is that the test **can't be quantitatively evaluated**: it gives no number or score.
+- Textbook extra: to pass, a machine needs NLP (natural language processing, understanding and producing human language), knowledge representation (storing what it knows), automated reasoning (drawing conclusions) and machine learning (adapting). The **total Turing test** adds computer vision (seeing) and robotics (moving objects).
+- Trap: the Turing test checks **behaviour**, not whether the machine truly thinks or is conscious.
+
+### 4. Thinking humanly: cognitive modelling
+
+- First you have to work out how humans think, using **introspection** (watching your own thoughts) and **psychological experiments** (watching people). Textbook extra: brain imaging is a third way.
+- With a precise theory of the mind, you write it as a program. If the program's **input/output AND timing** behaviour matches a human's, it's a **cognitive model**. A correct answer isn't enough; it has to get there the way a human does.
+
+### 5. Thinking rationally: laws of thought
+
+- This view comes from **Aristotle**, who studied what makes an argument correct, and that study is logic. The classic syllogism (a two-premise argument) is "Socrates is a man; all men are mortal; so Socrates is mortal".
+- Greek schools developed forms of logic, and 19th-century logicians developed the notation. That led through maths and philosophy to modern AI.
+- The slides list these problems:
+  - It needs 100% knowledge.
+  - Informal knowledge is hard to put into formal logic.
+  - Not all intelligent behaviour comes from logical thinking.
+  - Optimal solutions can take intractable time and space, meaning so much that it's practically impossible.
+  - In practice, a good-enough (suboptimal) solution is often what's needed.
+
+### 6. Acting rationally: rational agents (the course's view)
+
+- **Rational** means doing the right thing. The right thing is whatever is *expected* to best achieve the goal, **given the available information**.
+- A rational act doesn't need deep thinking. The slides' examples are the **blinking reflex** and the **falling reflex**, which are rational but involve no reasoning.
+- An **agent** is anything that perceives its environment and acts on it. Abstractly it's a function **f : P\* → A**, which maps a percept history (everything sensed so far) to an action.
+- We look for the agent with the best performance for a given kind of environment and task.
+- Caveat: computational limits make **perfect rationality unachievable**, so you design the best program for the machine you have. Rational doesn't mean perfect or all-knowing.
+- Textbook extra: rational beats the other three views because it's more general than "laws of thought" (correct logic is only one way to act well) and easier to define scientifically than "human-like". The textbook calls this the **standard model**. It also names the **value alignment problem**: making sure the goal we give a machine is really what we want.
+
+### 7. What about the brain?
+
+- Brains are very good at rational decisions, but not perfect.
+- Brains aren't modular like software, so they're hard to reverse engineer.
+- "Brains are to intelligence as wings are to flight." Planes fly without flapping like birds, so AI doesn't have to copy the brain exactly.
+- The lesson learned from the brain is that **memory and simulation are key to decision making**.
+- Neural networks are **loosely inspired by the human brain** (sample Q11).
+
+### 8. Fields AI borrowed from
+
+| Field | What it gave AI |
+|---|---|
+| Philosophy | Logic, methods of reasoning, foundations of learning, language, rationality |
+| Mathematics | Formal representation and proofs, (un)decidability, (in)tractability, probability |
+| Economics | Utility (a number for how good an outcome is) and decision theory |
+| Neuroscience and psychology | How the brain physically supports thought, perception, motor control |
+| Computer engineering | Fast computers |
+| Control theory | Systems that maximize an objective function over time |
+| Linguistics | Knowledge representation and grammar |
+
+Here, decidable means a computer can always answer the question, and tractable means it can answer it in reasonable time.
+
+### 9. Timeline (dates are common MCQ targets)
+
+| Year | Event |
+|---|---|
+| 1943 | McCulloch and Pitts make a Boolean circuit model of the brain, the first artificial neuron (Boolean means on/off, true/false) |
+| 1950 | Turing publishes "Computing Machinery and Intelligence" (the Turing test) |
+| 1950s | Early programs: Samuel's checkers program and Newell and Simon's Logic Theorist |
+| 1952–69 | Early enthusiasm and great expectations |
+| 1956 | The Dartmouth meeting adopts the name "Artificial Intelligence" (organized by John McCarthy) |
+| 1965 | Robinson's complete algorithm for logical reasoning |
+| 1966–73 | AI discovers how hard computational complexity is, and neural network (perceptron) research almost dies (textbook extra: Minsky and Papert showed in 1969 that one perceptron can't learn XOR) |
+| 1969–79 | Early knowledge-based systems |
+| 1980–93 | Expert systems boom and bust, and AI becomes an industry |
+| 1985– | Neural networks return with the backpropagation algorithm |
+| 1987– | AI becomes a science, with hypotheses and empirical testing |
+| 1988– | "AI = probability", which questions the role of logic |
+| 1995– | Intelligent agents emerge, along with human-level AI (HLAI) and AGI |
+| 2001– | Data pushes machine learning into the leading role |
+| 2010– | The modern era: cloud, GPUs/TPUs, mobile, IoT, deep learning, reinforcement learning, transfer and continual learning, AGI |
+
+**Expert systems** used **rule-based reasoning**: hand-written IF–THEN rules from human experts, like "IF fever AND rash THEN measles". The 1980s answer is A, rule-based reasoning.
+
+### 10. Narrow AI vs AGI
+
+- **Narrow (weak) AI** does one specific task, like a spam filter, a chess engine or face unlock. All AI today is narrow.
+- **AGI (artificial general intelligence)** is a *proposed* AI with broad, human-like intelligence across any task. It doesn't exist yet. Superintelligence would go beyond human level.
+- For "Which is narrow AI?", the answer is the spam filter, never AGI, a conscious robot or superintelligence.
+
+### 11. State of the art (slide facts)
+
+- 1991: in the Gulf War, the US used **DART** (Dynamic Analysis and Replanning Tool), an AI logistics planning and scheduling program covering up to 50,000 vehicles, cargo and people.
+- 1996: AI proved the **Robbins conjecture**, a maths problem that had been unsolved for decades.
+- 1997: IBM's **Deep Blue** beat world chess champion **Garry Kasparov**.
+- **Proverb** solves crossword puzzles better than most humans.
+- NASA's on-board autonomous planning program scheduled a spacecraft's operations.
+- 2013: DeepMind's deep Q-learning (a reinforcement learning method) learned to play Atari games better than humans.
+- October 2015: **AlphaGo** beat **Fan Hui**, the first time a program beat a professional Go player without handicap on a full 19×19 board.
+- 2017: DeepMind's Go AI beat world champion **Ke Jie** (textbook extra: in 2016 it beat Lee Sedol).
+- June 2020: **GPT-3** generated text, tables, summaries, translations and code from natural-language instructions.
+- Deep learning learns in layers: edges, then curves and edge combinations, then object features, then whole objects.
+- **NLP** covers speech technologies (automatic speech recognition, which turns speech into text; text-to-speech; dialog systems) and language technologies (question answering, machine translation, web search, text classification, spam filtering).
+- Robotics and the future: Boston Dynamics' Spot and Atlas robots, Waymo self-driving cars, OpenAI Sora (text-to-video) and deepfakes (fake but realistic AI-made video or audio of real people).
+
+### 12. "Can AI do it?"
+
+- Yes: translate, write a poem, recognize objects, summarize, solve equations, detect spam, predict the next word, compose music, drive a car (with limits), draft a breakup text, draw a cat.
+- No, or not genuinely: **feel genuine emotions**, **appreciate a painting**, truly empathize, make reliable moral judgments. It can imitate these but doesn't experience them.
+
+### 13. Modern-AI topics from the sample exam
+
+- **Not all AI uses machine learning** (sample Q16 is False). Rule-based expert systems and search algorithms like A\* are AI with no learning.
+- **Generative AI** creates new content: text, images, music, code, video (ChatGPT, Sora).
+- A **hallucination** is when AI produces fabricated or inaccurate information that sounds credible, like a fake citation. It spreads misinformation and leads to bad decisions. "AI can produce incorrect information" is True.
+- Ethical concerns:
+  - **Bias**: AI inherits unfairness from its training data. "AI can inherit biases from training data" is True.
+  - **Privacy violations**: misusing personal data.
+  - **Lack of transparency**: "black box" decisions that can't be explained.
+  - Also: job displacement, accountability and deepfakes. The answer to "Which is an AI ethical concern?" is "All of the above".
+
 ## Quiz with answers (10 marks)
 
 **1. Who proposed the Turing Test, in what year, and what does it test? (1)**
@@ -86,3 +217,93 @@ Any two of these:
 - **Privacy:** AI collects and uses personal data without consent, like face tracking.
 - **Lack of transparency:** it's a black box, so it can't explain why it denied a loan.
 - Also accepted: job loss, deepfakes, accountability.
+
+## Deep review quiz with answers
+
+**1. Which approach does the textbook advocate? A) Thinking humanly B) Thinking rationally C) Acting humanly D) Acting rationally**
+
+D, acting rationally.
+
+**2. The Turing test belongs to which view? A) Thinking humanly B) Acting humanly C) Thinking rationally D) Acting rationally**
+
+B, acting humanly.
+
+**3. A program counts as a cognitive model if it matches humans' A) final answers only B) input/output and timing behaviour C) brain structure D) emotions**
+
+B.
+
+**4. "Socrates is a man; all men are mortal; so Socrates is mortal" illustrates A) cognitive modelling B) the laws of thought C) the Turing test D) reinforcement learning**
+
+B, the laws of thought (Aristotle's logic).
+
+**5. The name "Artificial Intelligence" was adopted at A) Dartmouth, 1956 B) Turing's paper, 1950 C) MIT, 1943 D) Stanford, 1969**
+
+A.
+
+**6. McCulloch and Pitts (1943) made A) the first chess program B) a Boolean circuit model of the brain C) backpropagation D) the Logic Theorist**
+
+B.
+
+**7. Neural networks made a comeback in the mid-1980s because of A) expert systems B) backpropagation C) GPUs D) the Turing test**
+
+B.
+
+**8. Economics gave AI A) grammar B) utility and decision theory C) fast hardware D) perception**
+
+B.
+
+**9. Deep Blue beat Kasparov in A) 1991 B) 1996 C) 1997 D) 2015**
+
+C.
+
+**10. The slides' criticism of the Turing test is that it A) needs 100% knowledge B) can't be quantitatively evaluated C) is too easy D) needs robotics**
+
+B.
+
+**11. In a CNN (a deep learning model for images), the earliest layers detect A) whole objects B) edges C) object features D) labels**
+
+B, edges.
+
+**12. Which is NOT a problem with the laws-of-thought approach? A) It needs 100% knowledge B) Informal knowledge is hard to formalize C) It can't be quantitatively evaluated D) Optimal solutions can be intractable**
+
+C. That's the Turing test's problem.
+
+**13. True or false: a rational action always requires deliberate reasoning.**
+
+False. The blinking reflex is rational with no reasoning.
+
+**14. True or false: perfect rationality is achievable with enough engineering.**
+
+False. Computational limits make it unachievable.
+
+**15. True or false: the Turing test measures whether a machine is conscious.**
+
+False. It tests behaviour only.
+
+**16. True or false: all current AI systems are narrow AI.**
+
+True.
+
+**17. True or false: to be intelligent, AI must copy the human brain exactly.**
+
+False. "Brains are to intelligence as wings are to flight."
+
+**18. True or false: AlphaGo beating Fan Hui (2015) was the first time a program beat a Go professional without handicap on a full board.**
+
+True.
+
+**19. True or false: expert systems were mainly built on deep neural networks.**
+
+False. They were rule-based.
+
+**20. True or false: Turing predicted a 30% chance of fooling a lay person for 5 minutes by 2000.**
+
+True.
+
+**21. True or false: an agent maps percept histories to actions.**
+
+True: f : P\* → A.
+
+**22. True or false: all AI systems use machine learning.**
+
+False.
